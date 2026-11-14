@@ -20,7 +20,7 @@ export function newObjectKey(prefix: string, extension: string | null): string {
 
 // File storage for lesson media and submissions. The driver comes from
 // STORAGE_DRIVER: "local" (development, files on disk) or "gcs" (Cloud Storage;
-// a stub until M6 implements it).
+// implemented by M6; CDN settings are needed for media links).
 @Injectable()
 export class StorageService {
   private readonly driver: StorageDriver;
@@ -28,10 +28,18 @@ export class StorageService {
   constructor(config: ConfigService<EnvironmentVariables, true>) {
     const name = config.get('STORAGE_DRIVER', { infer: true });
     if (name === 'gcs') {
-      this.driver = new GcsStorageDriver({
-        media: config.get('STORAGE_MEDIA_BUCKET', { infer: true }),
-        submissions: config.get('STORAGE_SUBMISSIONS_BUCKET', { infer: true }),
-      });
+      this.driver = new GcsStorageDriver(
+        {
+          media: config.get('STORAGE_MEDIA_BUCKET', { infer: true }),
+          submissions: config.get('STORAGE_SUBMISSIONS_BUCKET', { infer: true }),
+        },
+        undefined,
+        {
+          baseUrl: config.get('CDN_MEDIA_BASE_URL', { infer: true }),
+          keyName: config.get('CDN_SIGNING_KEY_NAME', { infer: true }),
+          signingKey: config.get('CDN_SIGNING_KEY', { infer: true }),
+        },
+      );
     } else {
       const port = config.get('PORT', { infer: true });
       this.driver = new LocalStorageDriver(

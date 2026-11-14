@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { IsIn, IsInt, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
 import { ConfigService } from '@nestjs/config';
+import { parseCdnConfig } from '../storage/cdn-signing';
 
 // Every environment variable the API reads. The app refuses to start if one is
 // missing or invalid, so a bad deploy fails fast instead of at the first request.
@@ -99,7 +100,7 @@ export class EnvironmentVariables {
 
   // File storage for lesson media and submissions:
   //   local = files under STORAGE_LOCAL_DIR, links served by this API (development)
-  //   gcs   = Cloud Storage (M6; uploads answer 501 until implemented)
+  //   gcs   = Cloud Storage (M6; media viewing requires CDN settings)
   // Empty picks gcs in production and local everywhere else.
   @IsIn(['', 'local', 'gcs'])
   STORAGE_DRIVER: '' | 'local' | 'gcs' = '';
@@ -117,6 +118,18 @@ export class EnvironmentVariables {
 
   @IsString()
   STORAGE_SUBMISSIONS_BUCKET: string = 'eduline-submissions';
+
+  // Cloud CDN signed URLs for media (docs/storage-cdn-iam.md §4).
+  // All empty = media links unavailable during rollout; partial config is invalid.
+  @IsString()
+  CDN_MEDIA_BASE_URL: string = '';
+
+  @IsString()
+  CDN_SIGNING_KEY_NAME: string = '';
+
+  // Base64url-encoded 128-bit key. Production reads it from Secret Manager.
+  @IsString()
+  CDN_SIGNING_KEY: string = '';
 }
 
 export type AppConfigService = ConfigService<EnvironmentVariables, true>;
@@ -143,6 +156,13 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
     throw new Error(
       'STORAGE_DRIVER=local keeps files on the instance disk, which Cloud Run wipes; use gcs in production.',
     );
+  }
+  if (env.STORAGE_DRIVER === 'gcs') {
+    parseCdnConfig({
+      baseUrl: env.CDN_MEDIA_BASE_URL,
+      keyName: env.CDN_SIGNING_KEY_NAME,
+      signingKey: env.CDN_SIGNING_KEY,
+    });
   }
   return env;
 }

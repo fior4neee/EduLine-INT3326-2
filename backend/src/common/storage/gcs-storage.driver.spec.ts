@@ -1,4 +1,5 @@
 import type { Storage } from '@google-cloud/storage';
+import { parseCdnConfig } from './cdn-signing';
 import { GcsStorageDriver } from './gcs-storage.driver';
 
 describe('GcsStorageDriver', () => {
@@ -268,6 +269,69 @@ describe('GcsStorageDriver', () => {
           ttlSeconds: 300,
         }),
       ).rejects.toBe(error);
+    });
+  });
+
+  // Verify CDN signatures independently of Google Cloud credentials or network.
+  describe('Cloud CDN media signing', () => {
+    const config = {
+      baseUrl: 'https://cdn.example.test/media/',
+      keyName: 'test-key',
+      // Public test fixture: bytes 0..15. Never use this key in production.
+      signingKey: 'AAECAwQFBgcICQoLDA0ODw==',
+    };
+
+    beforeEach(() => {
+      jest.spyOn(Date, 'now').mockReturnValue(1760000000000);
+      driver = new GcsStorageDriver(buckets, mockStorage as unknown as Storage, config);
+    });
+    afterEach(() => { jest.restoreAllMocks(); });
+
+    it('matches a fixed HMAC-SHA1 test vector and preserves signature padding', async () => {
+      await expect(driver.signDownload('media', 'courses/1/video.mp4', { ttlSeconds: 7200 }))
+        .resolves.toBe('https://cdn.example.test/media/courses/1/video.mp4?Expires=1760007200&KeyName=test-key&Signature=qapn-29AIWX3WCBS7NoI4cK-3YM=');
+      expect(mockStorage.bucket).not.toHaveBeenCalled();
+      expect(mockFile.getSignedUrl).not.toHaveBeenCalled();
+    });
+
+    it('encodes object path segments and uses the PDF lifetime', async () => {
+      const url = await driver.signDownload('media', 'courses/1/bài tập #1.pdf', { ttlSeconds: 600 });
+      expect(url).toMatch(/^https:\/\/cdn\.example\.test\/media\/courses\/1\/b%C3%A0i%20t%E1%BA%ADp%20%231\.pdf\?Expires=1760000600&KeyName=test-key&Signature=[A-Za-z0-9_-]{27}=$/);
+    });
+
+    it('changes the signature when the object path changes', async () => {
+      const a = await driver.signDownload('media', 'a.pdf', { ttlSeconds: 600 });
+      const b = await driver.signDownload('media', 'b.pdf', { ttlSeconds: 600 });
+      expect(new URL(a!).searchParams.get('Signature')).not.toEqual(new URL(b!).searchParams.get('Signature'));
+    });
+
+    it('keeps submission downloads on GCS even when CDN is configured', async () => {
+      mockFile.getSignedUrl.mockResolvedValue(['https://example.test/submission']);
+      await expect(driver.signDownload('submissions', 'answer.pdf', { ttlSeconds: 300 }))
+        .resolves.toBe('https://example.test/submission');
+      expect(mockStorage.bucket).toHaveBeenCalledWith('test-submissions');
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith(expect.objectContaining({ version: 'v4', action: 'read' }));
+    });
+
+    it('rejects invalid media object paths', async () => {
+      await expect(driver.signDownload('media', '../secret.pdf', { ttlSeconds: 600 })).rejects.toThrow('Invalid media object key.');
+    });
+
+    it('rejects invalid CDN lifetimes', async () => {
+      await expect(driver.signDownload('media', 'demo.pdf', { ttlSeconds: 0 })).rejects.toThrow(RangeError);
+    });
+
+    it('allows all-empty configuration but rejects partial configuration', () => {
+      expect(parseCdnConfig({ baseUrl: '', keyName: '', signingKey: '' })).toBeUndefined();
+      expect(() => parseCdnConfig({ ...config, signingKey: '' })).toThrow('Configure all three CDN settings');
+    });
+
+    it('validates HTTPS, key names and the 16-byte base64url secret', () => {
+      expect(() => parseCdnConfig({ ...config, baseUrl: 'http://cdn.example.test/media' })).toThrow('HTTPS');
+      expect(() => parseCdnConfig({ ...config, baseUrl: 'https://cdn.example.test/media?x=1' })).toThrow('HTTPS');
+      expect(() => parseCdnConfig({ ...config, keyName: 'bad key' })).toThrow('CDN_SIGNING_KEY_NAME');
+      expect(() => parseCdnConfig({ ...config, signingKey: 'not-a-valid-key' })).toThrow('CDN_SIGNING_KEY');
+      expect(parseCdnConfig({ ...config, signingKey: config.signingKey.replace(/==$/, '') })).toBeDefined();
     });
   });
 
