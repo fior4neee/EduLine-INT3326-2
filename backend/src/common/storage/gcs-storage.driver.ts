@@ -1,5 +1,5 @@
-import { HttpStatus, Logger } from '@nestjs/common';
-import { AppException } from '../errors/app.exception';
+import { Storage } from '@google-cloud/storage';
+import { Logger } from '@nestjs/common';
 import type {
   BucketKind,
   SignDownloadOptions,
@@ -9,16 +9,44 @@ import type {
   UploadTarget,
 } from './storage.types';
 
-const notReady = () =>
-  new AppException(
-    HttpStatus.NOT_IMPLEMENTED,
-    'STORAGE_NOT_CONFIGURED',
-    'File storage is not available on this server yet.',
+
+// Check the error code returned by Google Cloud Storage.
+function hasStatusCode(error: unknown, code: number): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error.code === code || error.code === String(code))
+  );
+}
+
+// Build a safe attachment disposition for submission files.
+function attachmentDisposition(downloadName?: string): string {
+  if (!downloadName) {
+    return 'attachment';
+  }
+
+  const safeName = downloadName
+    .replace(/[\x00-\x1F\x7F]/g, '_')
+    .replace(/[/\\]/g, '_')
+    .trim() || 'download';
+
+  // ASCII fallback for older clients.
+  const fallback = safeName.replace(/[^\x20-\x7E]|["\\]/g, '_');
+
+  // Preserve UTF-8 filenames for modern browsers.
+  const utf8Name = Buffer.from(safeName, 'utf8').toString('utf8');
+  const encoded = encodeURIComponent(utf8Name).replace(
+    /['()*]/g,
+    (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase(),
   );
 
-// Cloud Storage driver: TO BE IMPLEMENTED BY M6 (docs/cloud-data-plan.md 6.1–6.2).
-// Until then uploads answer 501 STORAGE_NOT_CONFIGURED and download links are null,
-// so lessons and submissions without files keep working on the cloud.
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
+// Cloud Storage driver: M6 implementation (docs/cloud-data-plan.md 6.1–6.2).
+// Upload signing, object operations and submission download signing are implemented.
+// Media download links remain null until Cloud CDN signing is implemented.
 //
 // What each method must do (docs/storage-cdn-iam.md §3–4), with @google-cloud/storage:
 //   signUpload   → V4 signed PUT URL, Content-Type included in the signature, TTL as given;
@@ -35,29 +63,132 @@ export class GcsStorageDriver implements StorageDriver {
   private readonly logger = new Logger('GcsStorage');
   private warned = false;
 
-  constructor(private readonly buckets: Record<BucketKind, string>) {}
+constructor(
+  private readonly buckets: Record<BucketKind, string>,
+  private readonly storage: Storage = new Storage(),
+) {}
 
-  async signUpload(_bucket: BucketKind, _key: string, _opts: SignUploadOptions): Promise<UploadTarget> {
-    throw notReady();
+// Map a logical bucket and object key to a GCS file.
+private getFile(bucket: BucketKind, key: string) {
+  return this.storage.bucket(this.buckets[bucket]).file(key);
+}
+
+  async signUpload(bucket: BucketKind, key: string, opts: SignUploadOptions): Promise<UploadTarget> {
+  const expiresAt = new Date(
+    Date.now() + opts.ttlSeconds * 1000,
+  );
+
+  // Sign the PUT request with the declared content type.
+  // The actual file size and signature are verified at /complete.
+  const [uploadUrl] = await this.getFile(bucket, key).getSignedUrl({
+    version: 'v4',
+    action: 'write',
+    expires: expiresAt,
+    contentType: opts.contentType,
+  });
+
+  return {
+    uploadUrl,
+    method: 'PUT',
+    headers: {
+      'Content-Type': opts.contentType,
+    },
+    expiresAt,
+  };
+}
+
+  async stat(bucket: BucketKind, key: string): Promise<StoredObject | null> {
+  try {
+    const [metadata] = await this.getFile(bucket, key).getMetadata();
+
+    const sizeBytes = Number(metadata.size);
+
+    if (
+      metadata.size == null ||
+      !Number.isSafeInteger(sizeBytes) ||
+      sizeBytes < 0
+    ) {
+      throw new Error('Invalid GCS object size metadata.');
+    }
+
+    return {
+      sizeBytes,
+      contentType: metadata.contentType ?? '',
+    };
+  } catch (error) {
+    if (hasStatusCode(error, 404)) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+  async readStart(bucket: BucketKind, key: string, bytes: number): Promise<Buffer> {
+  if (!Number.isSafeInteger(bytes) || bytes < 0) {
+    throw new RangeError('Invalid number of bytes.');
   }
 
-  async stat(_bucket: BucketKind, _key: string): Promise<StoredObject | null> {
-    throw notReady();
+  if (bytes === 0) {
+    return Buffer.alloc(0);
   }
 
-  async readStart(_bucket: BucketKind, _key: string, _bytes: number): Promise<Buffer> {
-    throw notReady();
-  }
+  try {
+    const [buffer] = await this.getFile(bucket, key).download({
+      start: 0,
+      end: bytes - 1,
+      validation: false,
+      decompress: false,
+    });
 
-  async signDownload(bucket: BucketKind, key: string, _opts: SignDownloadOptions): Promise<string | null> {
+    return buffer;
+  } catch (error) {
+    // An empty object may return an unsatisfiable range.
+    if (hasStatusCode(error, 416)) {
+      return Buffer.alloc(0);
+    }
+
+    throw error;
+  }
+}
+
+  async signDownload(bucket: BucketKind, key: string, opts: SignDownloadOptions): Promise<string | null> {
+  // Lesson media must be served through Cloud CDN.
+  // CDN signing will be implemented in the next step.
+  if (bucket === 'media') {
     if (!this.warned) {
       this.warned = true;
-      this.logger.warn(`No download links yet (gs://${this.buckets[bucket]}/${key} and others): driver not implemented`);
+      this.logger.warn('Cloud CDN signing is not configured yet.');
     }
+
     return null;
   }
 
-  async delete(_bucket: BucketKind, _key: string): Promise<void> {
-    // Nothing can have been uploaded through this driver yet.
+  // Submission files are private and must not go through CDN.
+  const expiresAt = new Date(
+    Date.now() + opts.ttlSeconds * 1000,
+  );
+
+  const [downloadUrl] = await this.getFile(bucket, key).getSignedUrl({
+    version: 'v4',
+    action: 'read',
+    expires: expiresAt,
+    responseDisposition: attachmentDisposition(opts.downloadName),
+  });
+
+  return downloadUrl;
+}
+
+  async delete(bucket: BucketKind, key: string): Promise<void> {
+  try {
+    await this.getFile(bucket, key).delete();
+  } catch (error) {
+    // Deleting an already missing object is a successful operation.
+    if (hasStatusCode(error, 404)) {
+      return;
+    }
+
+    throw error;
   }
+}
 }

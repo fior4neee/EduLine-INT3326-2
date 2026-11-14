@@ -1,0 +1,427 @@
+import type { Storage } from '@google-cloud/storage';
+import { GcsStorageDriver } from './gcs-storage.driver';
+
+describe('GcsStorageDriver', () => {
+  let driver: GcsStorageDriver;
+
+  const buckets = {
+    media: 'test-media',
+    submissions: 'test-submissions',
+  };
+
+  const mockFile = {
+    getMetadata: jest.fn(),
+    download: jest.fn(),
+    delete: jest.fn(),
+    getSignedUrl: jest.fn(),
+  };
+
+  const mockBucket = {
+    file: jest.fn(),
+  };
+
+  const mockStorage = {
+    bucket: jest.fn(),
+  };
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+
+    mockBucket.file.mockReturnValue(mockFile);
+    mockStorage.bucket.mockReturnValue(mockBucket);
+
+    driver = new GcsStorageDriver(
+      buckets,
+      mockStorage as unknown as Storage,
+    );
+  });
+
+  // Verify V4 signed upload URLs.
+  describe('signUpload', () => {
+    const now = 1760000000000;
+
+    beforeEach(() => {
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('creates a V4 signed PUT URL for media', async () => {
+      const url = 'https://example.test/signed-upload';
+      mockFile.getSignedUrl.mockResolvedValue([url]);
+
+      const expiresAt = new Date(now + 900 * 1000);
+
+      await expect(
+        driver.signUpload('media', 'demo.pdf', {
+          contentType: 'application/pdf',
+          maxBytes: 100 * 1024 * 1024,
+          ttlSeconds: 900,
+        }),
+      ).resolves.toEqual({
+        uploadUrl: url,
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/pdf',
+        },
+        expiresAt,
+      });
+
+      expect(mockStorage.bucket).toHaveBeenCalledWith(
+        'test-media',
+      );
+
+      expect(mockBucket.file).toHaveBeenCalledWith(
+        'demo.pdf',
+      );
+
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith({
+        version: 'v4',
+        action: 'write',
+        expires: expiresAt,
+        contentType: 'application/pdf',
+      });
+    });
+
+    it('uses the submissions bucket for assignment files', async () => {
+      mockFile.getSignedUrl.mockResolvedValue([
+        'https://example.test/submission-upload',
+      ]);
+
+      await driver.signUpload('submissions', 'answer.pdf', {
+        contentType: 'application/pdf',
+        maxBytes: 100 * 1024 * 1024,
+        ttlSeconds: 900,
+      });
+
+      expect(mockStorage.bucket).toHaveBeenCalledWith(
+        'test-submissions',
+      );
+
+      expect(mockBucket.file).toHaveBeenCalledWith(
+        'answer.pdf',
+      );
+    });
+
+    it('uses the supplied content type and TTL', async () => {
+      mockFile.getSignedUrl.mockResolvedValue([
+        'https://example.test/video-upload',
+      ]);
+
+      const result = await driver.signUpload(
+        'media',
+        'video.mp4',
+        {
+          contentType: 'video/mp4',
+          maxBytes: 200 * 1024 * 1024,
+          ttlSeconds: 600,
+        },
+      );
+
+      expect(result.headers).toEqual({
+        'Content-Type': 'video/mp4',
+      });
+
+      expect(result.expiresAt).toEqual(
+        new Date(now + 600 * 1000),
+      );
+
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith({
+        version: 'v4',
+        action: 'write',
+        expires: new Date(now + 600 * 1000),
+        contentType: 'video/mp4',
+      });
+    });
+
+    it('propagates URL signing errors', async () => {
+      const error = new Error('Signing failed');
+
+      mockFile.getSignedUrl.mockRejectedValue(error);
+
+      await expect(
+        driver.signUpload('media', 'demo.pdf', {
+          contentType: 'application/pdf',
+          maxBytes: 100 * 1024 * 1024,
+          ttlSeconds: 900,
+        }),
+      ).rejects.toBe(error);
+    });
+  });
+
+// Verify private submission download URLs.
+  describe('signDownload', () => {
+    const now = 1760000000000;
+
+    beforeEach(() => {
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('creates a V4 signed GET URL for submissions', async () => {
+      const url = 'https://example.test/submission-download';
+      mockFile.getSignedUrl.mockResolvedValue([url]);
+
+      await expect(
+        driver.signDownload('submissions', 'answer.pdf', {
+          ttlSeconds: 300,
+          downloadName: 'answer.pdf',
+        }),
+      ).resolves.toBe(url);
+
+      expect(mockStorage.bucket).toHaveBeenCalledWith(
+        'test-submissions',
+      );
+
+      expect(mockBucket.file).toHaveBeenCalledWith(
+        'answer.pdf',
+      );
+
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith({
+        version: 'v4',
+        action: 'read',
+        expires: new Date(now + 300 * 1000),
+        responseDisposition:
+          "attachment; filename=\"answer.pdf\"; filename*=UTF-8''answer.pdf",
+      });
+    });
+
+    it('preserves UTF-8 download filenames', async () => {
+      mockFile.getSignedUrl.mockResolvedValue([
+        'https://example.test/download',
+      ]);
+
+      const downloadName = 'Bài tập tuần 6.pdf';
+
+      await driver.signDownload('submissions', 'answer.pdf', {
+        ttlSeconds: 300,
+        downloadName,
+      });
+
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith(
+        expect.objectContaining({
+          responseDisposition: expect.stringContaining(
+            "filename*=UTF-8''" + encodeURIComponent(downloadName),
+          ),
+        }),
+      );
+    });
+
+    it('sanitizes unsafe characters in download filenames', async () => {
+      mockFile.getSignedUrl.mockResolvedValue([
+        'https://example.test/download',
+      ]);
+
+      await driver.signDownload('submissions', 'answer.pdf', {
+        ttlSeconds: 300,
+        downloadName: 'bad\r\n"name.pdf',
+      });
+
+      const options = mockFile.getSignedUrl.mock.calls[0][0];
+
+      expect(options.responseDisposition).not.toMatch(/[\r\n]/);
+
+      expect(options.responseDisposition).toContain(
+        'filename="bad___name.pdf"',
+      );
+    });
+
+    it('forces attachment without a download filename', async () => {
+      mockFile.getSignedUrl.mockResolvedValue([
+        'https://example.test/download',
+      ]);
+
+      await driver.signDownload('submissions', 'answer.pdf', {
+        ttlSeconds: 300,
+      });
+
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith({
+        version: 'v4',
+        action: 'read',
+        expires: new Date(now + 300 * 1000),
+        responseDisposition: 'attachment',
+      });
+    });
+
+    it('does not bypass CDN for media downloads', async () => {
+      await expect(
+        driver.signDownload('media', 'video.mp4', {
+          ttlSeconds: 7200,
+        }),
+      ).resolves.toBeNull();
+
+      expect(mockFile.getSignedUrl).not.toHaveBeenCalled();
+    });
+
+    it('propagates download signing errors', async () => {
+      const error = new Error('Download signing failed');
+
+      mockFile.getSignedUrl.mockRejectedValue(error);
+
+      await expect(
+        driver.signDownload('submissions', 'answer.pdf', {
+          ttlSeconds: 300,
+        }),
+      ).rejects.toBe(error);
+    });
+  });
+
+  // Verify object metadata and missing-object handling.
+  describe('stat', () => {
+    it('returns object size and content type', async () => {
+      mockFile.getMetadata.mockResolvedValue([
+        {
+          size: '1024',
+          contentType: 'application/pdf',
+        },
+      ]);
+
+      await expect(
+        driver.stat('media', 'demo.pdf'),
+      ).resolves.toEqual({
+        sizeBytes: 1024,
+        contentType: 'application/pdf',
+      });
+
+      expect(mockStorage.bucket).toHaveBeenCalledWith(
+        'test-media',
+      );
+
+      expect(mockBucket.file).toHaveBeenCalledWith(
+        'demo.pdf',
+      );
+    });
+
+    it('uses the submissions bucket', async () => {
+      mockFile.getMetadata.mockResolvedValue([
+        {
+          size: '256',
+          contentType: 'application/pdf',
+        },
+      ]);
+
+      await driver.stat('submissions', 'answer.pdf');
+
+      expect(mockStorage.bucket).toHaveBeenCalledWith(
+        'test-submissions',
+      );
+    });
+
+    it('returns null when the object does not exist', async () => {
+      mockFile.getMetadata.mockRejectedValue({
+        code: 404,
+      });
+
+      await expect(
+        driver.stat('media', 'missing.pdf'),
+      ).resolves.toBeNull();
+    });
+
+    it('propagates permission errors', async () => {
+      const error = { code: 403 };
+
+      mockFile.getMetadata.mockRejectedValue(error);
+
+      await expect(
+        driver.stat('media', 'demo.pdf'),
+      ).rejects.toBe(error);
+    });
+
+    it('rejects invalid size metadata', async () => {
+      mockFile.getMetadata.mockResolvedValue([
+        {
+          size: 'invalid',
+          contentType: 'application/pdf',
+        },
+      ]);
+
+      await expect(
+        driver.stat('media', 'demo.pdf'),
+      ).rejects.toThrow(
+        'Invalid GCS object size metadata.',
+      );
+    });
+  });
+
+  // Verify range reads used for file-signature validation.
+  describe('readStart', () => {
+    it('downloads only the requested byte range', async () => {
+      const bytes = Buffer.from('%PDF-');
+
+      mockFile.download.mockResolvedValue([bytes]);
+
+      await expect(
+        driver.readStart('media', 'demo.pdf', 5),
+      ).resolves.toEqual(bytes);
+
+      expect(mockFile.download).toHaveBeenCalledWith({
+        start: 0,
+        end: 4,
+        validation: false,
+        decompress: false,
+      });
+    });
+
+    it('returns an empty buffer for zero bytes', async () => {
+      await expect(
+        driver.readStart('media', 'demo.pdf', 0),
+      ).resolves.toEqual(Buffer.alloc(0));
+
+      expect(mockFile.download).not.toHaveBeenCalled();
+    });
+
+    it('rejects invalid negative byte counts', async () => {
+      await expect(
+        driver.readStart('media', 'demo.pdf', -1),
+      ).rejects.toThrow(RangeError);
+    });
+
+    it('handles an empty object range response', async () => {
+      mockFile.download.mockRejectedValue({
+        code: 416,
+      });
+
+      await expect(
+        driver.readStart('media', 'empty.pdf', 5),
+      ).resolves.toEqual(Buffer.alloc(0));
+    });
+  });
+
+  // Verify deletion and idempotent missing-object handling.
+  describe('delete', () => {
+    it('deletes the requested object', async () => {
+      mockFile.delete.mockResolvedValue(undefined);
+
+      await expect(
+        driver.delete('media', 'demo.pdf'),
+      ).resolves.toBeUndefined();
+
+      expect(mockFile.delete).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a missing object', async () => {
+      mockFile.delete.mockRejectedValue({
+        code: 404,
+      });
+
+      await expect(
+        driver.delete('media', 'missing.pdf'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('propagates other storage errors', async () => {
+      const error = { code: 500 };
+
+      mockFile.delete.mockRejectedValue(error);
+
+      await expect(
+        driver.delete('media', 'demo.pdf'),
+      ).rejects.toBe(error);
+    });
+  });
+});
