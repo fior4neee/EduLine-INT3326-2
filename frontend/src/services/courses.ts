@@ -192,3 +192,14 @@ export async function setEnrollmentStatus(
 ): Promise<Enrollment> {
   return (await api.patch<Enrollment>(`/enrollments/${enrollmentId}`, { status })).data;
 }
+
+export interface AdminCourseQuery {
+  q?: string;
+  visibility?: Visibility;
+  page: number;
+  pageSize: number;
+}
+
+export async function listAdminCourses(query: AdminCourseQuery): Promise<Paginated<Course>> {
+  return (await api.get<Paginated<Course>>('/admin/courses', { params: query })).data;
+}

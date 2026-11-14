@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap, LibraryBig, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap, ClipboardList, LibraryBig, RefreshCw, Sparkles } from "lucide-react";
 import { useAuth } from "../auth/auth-context";
 import { getErrorMessage } from "../services/api";
+import { listCourseAssignments, type Assignment } from "../services/assignments";
 import { listCatalog, listMyCourses, type Course, type MyCourse } from "../services/courses";
+
+interface UpcomingAssignment {
+  assignment: Assignment;
+  courseTitle: string;
+  courseSlug: string;
+}
 
 const fallbackImage = "/images/student-learning.png";
 const formatMinutes = (minutes: number) => minutes >= 60 ? `${Math.floor(minutes / 60)} giờ${minutes % 60 ? ` ${minutes % 60} phút` : ""}` : `${minutes} phút`;
@@ -12,14 +19,45 @@ export default function StudentDashboardPage() {
   const { user } = useAuth();
   const [courses, setCourses] = useState<MyCourse[]>([]);
   const [suggestions, setSuggestions] = useState<Course[]>([]);
+  const [upcomingAssignments, setUpcomingAssignments] = useState<UpcomingAssignment[]>([]);
+  const [assignmentError, setAssignmentError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError("");
+    setAssignmentError("");
     try {
       const [enrolledResult, catalogResult] = await Promise.all([listMyCourses(), listCatalog()]);
+      const activeEnrollments = enrolledResult.data.filter(({ enrollment }) => enrollment.status === "Active");
+      const assignmentResults = await Promise.all(
+        activeEnrollments.map(async ({ course }) => {
+          try {
+            return { course, assignments: await listCourseAssignments(course.id) };
+          } catch {
+            return { course, assignments: null };
+          }
+        }),
+      );
+      setAssignmentError(assignmentResults.some(({ assignments }) => assignments === null)
+        ? "Không tải được bài tập của một số khóa học. Tải lại trang để thử lại."
+        : "");
+      const now = Date.now();
+      const weekFromNow = new Date(now);
+      weekFromNow.setDate(weekFromNow.getDate() + 7);
+      weekFromNow.setHours(23, 59, 59, 999);
+      const dueSoon = assignmentResults.flatMap(({ course, assignments }) =>
+        (assignments ?? [])
+          .filter((assignment) => {
+            const dueAt = assignment.dueAt ? new Date(assignment.dueAt).getTime() : 0;
+            return assignment.isPublished && !assignment.locked && dueAt >= now && dueAt <= weekFromNow.getTime()
+              && !["Submitted", "Late", "Graded"].includes(assignment.submissionState ?? "");
+          })
+          .map((assignment) => ({ assignment, courseTitle: course.title, courseSlug: course.slug })),
+      );
+      dueSoon.sort((a, b) => Date.parse(a.assignment.dueAt ?? "") - Date.parse(b.assignment.dueAt ?? ""));
+      setUpcomingAssignments(dueSoon.slice(0, 5));
       setCourses(enrolledResult.data);
       const enrolledIds = new Set(enrolledResult.data.map((item) => item.course.id));
       setSuggestions(catalogResult.data.filter((course) => !enrolledIds.has(course.id)).slice(0, 3));
@@ -71,6 +109,31 @@ export default function StudentDashboardPage() {
 
         {error && <div role="alert" className="mt-7 flex flex-col gap-3 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between"><span>{error}</span><button onClick={() => void loadDashboard()} className="inline-flex items-center gap-2 self-start font-semibold hover:underline"><RefreshCw size={15} /> Thử lại</button></div>}
 
+        <section className="mt-8">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-600">THEO DÕI BÀI TẬP</p>
+              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">Bài tập sắp đến hạn</h2>
+              <p className="mt-1 text-sm text-slate-500">Các bài chưa nộp có hạn trong 7 ngày tới.</p>
+            </div>
+          </div>
+          {assignmentError && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{assignmentError}</p>}
+          {loading ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              {[1, 2].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-white shadow-sm" />)}
+            </div>
+          ) : upcomingAssignments.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center">
+              <ClipboardList size={26} className="mx-auto text-slate-400" />
+              <p className="mt-3 text-sm font-semibold text-slate-700">Bạn chưa có bài tập nào sắp đến hạn.</p>
+              <p className="mt-1 text-sm text-slate-500">Bài tập mới sẽ xuất hiện ở đây sau khi được giao trong khóa học.</p>
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {upcomingAssignments.map((item) => <UpcomingAssignmentCard key={item.assignment.id} item={item} />)}
+            </div>
+          )}
+        </section>
         <section className="mt-10">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">LỘ TRÌNH CỦA BẠN</p><h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">Tiếp tục học</h2></div>
@@ -90,6 +153,37 @@ export default function StudentDashboardPage() {
   );
 }
 
+function UpcomingAssignmentCard({ item }: { item: UpcomingAssignment }) {
+  const { assignment, courseTitle, courseSlug } = item;
+  const dueAt = assignment.dueAt;
+  if (!dueAt) return null;
+
+  const hoursLeft = Math.max(1, Math.ceil((new Date(dueAt).getTime() - Date.now()) / (60 * 60 * 1000)));
+  const urgent = hoursLeft <= 24;
+  const remaining = urgent ? "Hạn trong 24 giờ" : `Còn ${Math.ceil(hoursLeft / 24)} ngày`;
+
+  return (
+    <Link
+      to={`/courses/${courseSlug}/lessons/${assignment.lessonId}`}
+      className="group flex min-w-0 items-start gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm shadow-slate-200/40 transition hover:border-blue-200 hover:shadow-md"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+        <ClipboardList size={19} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-bold text-slate-900 group-hover:text-blue-700">{assignment.title}</span>
+        <span className="mt-1 block truncate text-sm text-slate-500">{courseTitle}</span>
+        <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-500">
+            <Clock3 size={14} /> Hạn {new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(dueAt))}
+          </span>
+          <span className={`font-semibold ${urgent ? "text-red-600" : "text-violet-700"}`}>{remaining}</span>
+        </span>
+      </span>
+      <ArrowRight size={17} className="mt-1 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+    </Link>
+  );
+}
 function SummaryCard({ icon, label, value, detail, tone }: { icon: ReactNode; label: string; value: string | number; detail: string; tone: string }) {
   const tones: Record<string, string> = { blue: "bg-blue-50 text-blue-600", violet: "bg-violet-50 text-violet-600", green: "bg-emerald-50 text-emerald-600", orange: "bg-orange-50 text-orange-600" };
   return <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm shadow-slate-200/40"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-slate-500">{label}</span><span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span></div><p className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900">{value}</p><p className="mt-1 text-xs text-slate-400">{detail}</p></article>;

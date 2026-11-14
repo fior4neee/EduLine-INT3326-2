@@ -25,7 +25,7 @@ import {
   toCourseResponse,
   toOutline,
 } from './course.mapper';
-import { CatalogQueryDto, CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
+import { AdminCourseQueryDto, CatalogQueryDto, CreateCourseDto, UpdateCourseDto } from './dto/course.dto';
 import { SLUG_REGEX, slugify } from './slug';
 
 const courseNotFound = () =>
@@ -167,6 +167,29 @@ export class CoursesService {
     };
   }
 
+  async listForAdmin(query: AdminCourseQueryDto): Promise<Paginated<CourseWithLinks>> {
+    const where: Prisma.CourseWhereInput = {
+      ...(query.visibility ? { visibility: query.visibility } : {}),
+      ...(query.q
+        ? {
+            OR: [
+              { title: { contains: query.q, mode: 'insensitive' } },
+              { shortSummary: { contains: query.q, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.course.findMany({
+        where,
+        orderBy: { updatedAt: 'desc' },
+        include: courseInclude,
+        ...skipTake(query),
+      }),
+      this.prisma.course.count({ where }),
+    ]);
+    return paginated(rows, total, query);
+  }
   // Courses the caller teaches, in every visibility.
   async listForInstructor(
     user: AuthUser,
