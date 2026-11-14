@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { Archive, ClipboardList, Eye, Globe, KeyRound, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, BarChart3, ClipboardList, Eye, Globe, KeyRound, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   ENROLLMENT_BADGE,
   ENROLLMENT_LABEL,
@@ -126,6 +126,10 @@ export default function InstructorCourseManagePage() {
           <Link to={`/courses/${course.slug}`}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             <Eye size={16} /> Xem trang khóa học
+          </Link>
+          <Link to={`/instructor/courses/${course.id}/analytics`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-700 hover:bg-violet-100">
+            <BarChart3 size={16} /> Phân tích
           </Link>
           {course.visibility !== "Public" && (
             <button type="button" disabled={busy}

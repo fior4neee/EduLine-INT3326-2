@@ -7,6 +7,7 @@ import LoginPage from "./pages/loginPage";
 import RegisterPage from "./pages/registerPage";
 import AccountPage from "./pages/accountPage";
 import AdminUsersPage from "./pages/adminUsersPage";
+import AdminCoursesPage from "./pages/adminCoursesPage";
 import RequireAuth from "./auth/RequireAuth";
 import CoursesPage from "./pages/coursesPage";
 import CourseDetailPage from "./pages/courseDetailPage";
@@ -14,6 +15,7 @@ import LessonPage from "./pages/lessonPage";
 import MyCoursesPage from "./pages/myCoursesPage";
 import InstructorCoursesPage from "./pages/instructorCoursesPage";
 import InstructorCourseManagePage from "./pages/instructorCourseManagePage";
+import InstructorAnalyticsPage from "./pages/instructorAnalyticsPage";
 import NotificationsPage from "./pages/notificationsPage";
 import GradebookPage from "./pages/gradebookPage";
 import StudentDashboardPage from "./pages/studentDashboardPage";
@@ -33,14 +35,6 @@ function MainLayout() {
       <Navbar />
       <Outlet />
     </>
-  );
-}
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <main className="mx-auto max-w-7xl px-6 py-12">
-      <h1 className="text-3xl font-bold">{title}</h1>
-    </main>
   );
 }
 
@@ -87,6 +81,14 @@ export default function App() {
             }
           />
           <Route
+            path="/instructor/courses/:courseId/analytics"
+            element={
+              <RequireAuth roles={["Instructor", "Admin"]}>
+                <InstructorAnalyticsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
             path="/notifications"
             element={
               <RequireAuth>
@@ -102,13 +104,19 @@ export default function App() {
               </RequireAuth>
             }
           />
-          <Route path="/instructors" element={<PlaceholderPage title="Giảng viên" />} />
-          <Route path="/about" element={<PlaceholderPage title="Về chúng tôi" />} />
           <Route
             path="/account"
             element={
               <RequireAuth>
                 <AccountPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <RequireAuth roles={["Admin"]}>
+                <AdminCoursesPage />
               </RequireAuth>
             }
           />

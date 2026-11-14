@@ -194,3 +194,16 @@ export class AddInstructorDto {
   @IsUUID()
   userId: string;
 }
+
+export class AdminCourseQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+
+  @ApiProperty({ required: false, enum: ['Public', 'Restricted', 'Draft', 'Archived'] })
+  @IsOptional()
+  @IsIn(['Public', 'Restricted', 'Draft', 'Archived'])
+  visibility?: 'Public' | 'Restricted' | 'Draft' | 'Archived';
+}

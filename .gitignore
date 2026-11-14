@@ -41,3 +41,5 @@ Thumbs.db
 .idea/
 # Local file storage (backend STORAGE_DRIVER=local)
 backend/uploads/
+
+/infrastructure/docs/evidence/

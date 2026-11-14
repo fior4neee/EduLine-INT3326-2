@@ -20,6 +20,7 @@ import { paginated, PaginationQueryDto } from '../../common/pagination/paginatio
 import { CoursesService } from './courses.service';
 import {
   AddInstructorDto,
+  AdminCourseQueryDto,
   CatalogQueryDto,
   CreateCourseDto,
   PublishCourseDto,
@@ -40,6 +41,12 @@ export class CoursesController {
     return paginated(await this.courses.present(page.data), page.meta.total, query);
   }
 
+  @Roles('Admin')
+  @Get('admin/courses')
+  async listAllForAdmin(@Query() query: AdminCourseQueryDto) {
+    const page = await this.courses.listForAdmin(query);
+    return paginated(await this.courses.present(page.data), page.meta.total, query);
+  }
   // Detail + outline. Accepts crs_1234, 1234 or the slug.
   @Public()
   @Get('courses/:idOrSlug')

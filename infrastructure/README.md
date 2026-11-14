@@ -1,5 +1,9 @@
 # Infrastructure (M1 + M5)
 
+Triển khai thử HTTP bằng IPv4, xác minh cache/WAF/rate limit, thu bằng chứng và dọn tài nguyên theo [hướng dẫn HTTP](edge/http-lab.md).
+
+Kế hoạch HTTPS Load Balancer, CDN và Cloud Armor ngày 14/11/2026 có kết quả kiểm kê GCP, chi phí, Terraform theo giai đoạn và tiêu chí đổi ingress. [Kế hoạch triển khai edge](edge/README.md)
+
 ## Local PostgreSQL (pgvector)
 ```bash
 cd infrastructure
