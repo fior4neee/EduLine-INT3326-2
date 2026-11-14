@@ -20,6 +20,18 @@ function hasStatusCode(error: unknown, code: number): boolean {
   );
 }
 
+// Do not forward raw SDK errors: the global exception filter logs error stacks,
+// and StorageService logs deletion errors. SDK details can contain request URLs
+// or credentials. Keep only a bounded HTTP error code for troubleshooting.
+function storageError(operation: string, error: unknown): Error {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? error.code
+    : undefined;
+  const status = (typeof code === 'number' || typeof code === 'string') &&
+    /^[45]\d{2}$/.test(String(code)) ? ` (HTTP ${code})` : '';
+  return new Error(`GCS ${operation} failed${status}.`);
+}
+
 // Build a safe attachment disposition for submission files.
 function attachmentDisposition(downloadName?: string): string {
   if (!downloadName) {
@@ -47,12 +59,14 @@ function attachmentDisposition(downloadName?: string): string {
 // Cloud Storage driver: M6 implementation (docs/cloud-data-plan.md 6.1–6.2).
 // Upload signing, object operations and both download paths are implemented.
 // Media download links remain null until Cloud CDN settings are provided.
+// Signed PUTs enforce the size limit and prevent overwriting existing live objects.
 // Cloud integration and the security checklist still require verification.
 //
 // What each method must do (docs/storage-cdn-iam.md §3–4), with @google-cloud/storage:
 //   signUpload   → V4 signed PUT URL, Content-Type included in the signature, TTL as given;
-//                  return the headers the browser must send ({ 'Content-Type': contentType }).
-//                  Optionally an x-goog-content-length-range header for maxBytes.
+//                  return all signed headers the browser must send, including Content-Type.
+//                  Use x-goog-content-length-range for maxBytes and x-goog-if-generation-match
+//                  to prevent overwriting an existing live object.
 //   stat         → object metadata: size and contentType; null if it does not exist.
 //   readStart    → download bytes 0..n-1 (range read) for the file-signature check.
 //   signDownload → media: Cloud CDN signed URL (video TTL ≥ 2 h); submissions: V4 signed GET
@@ -79,54 +93,68 @@ export class GcsStorageDriver implements StorageDriver {
   }
 
   async signUpload(bucket: BucketKind, key: string, opts: SignUploadOptions): Promise<UploadTarget> {
+    if (!Number.isSafeInteger(opts.maxBytes) || opts.maxBytes < 1) {
+      throw new RangeError('Invalid upload size limit.');
+    }
     const expiresAt = new Date(
       Date.now() + opts.ttlSeconds * 1000,
     );
-
-    // Sign the PUT request with the declared content type.
-    // The actual file size and signature are verified at /complete.
-    const [uploadUrl] = await this.getFile(bucket, key).getSignedUrl({
-      version: 'v4',
-      action: 'write',
-      expires: expiresAt,
-      contentType: opts.contentType,
-    });
-
-    return {
-      uploadUrl,
-      method: 'PUT',
-      headers: {
-        'Content-Type': opts.contentType,
-      },
-      expiresAt,
+    // Require a new object and enforce the byte limit at GCS before /complete.
+    // The API still verifies the actual size, type and file signature at /complete.
+    // The browser must send these exact headers (storage.types.ts).
+    const extensionHeaders = {
+      'x-goog-if-generation-match': '0',
+      'x-goog-content-length-range': `1,${opts.maxBytes}`,
     };
+    try {
+      const [uploadUrl] = await this.getFile(bucket, key).getSignedUrl({
+        version: 'v4',
+        action: 'write',
+        expires: expiresAt,
+        contentType: opts.contentType,
+        extensionHeaders,
+      });
+
+      return {
+        uploadUrl,
+        method: 'PUT',
+        headers: {
+          'Content-Type': opts.contentType,
+          ...extensionHeaders,
+        },
+        expiresAt,
+      };
+    } catch (error) {
+      throw storageError('upload signing', error);
+    }
   }
 
   async stat(bucket: BucketKind, key: string): Promise<StoredObject | null> {
-    try {
-      const [metadata] = await this.getFile(bucket, key).getMetadata();
-
-      const sizeBytes = Number(metadata.size);
-
-      if (
-        metadata.size == null ||
-        !Number.isSafeInteger(sizeBytes) ||
-        sizeBytes < 0
-      ) {
-        throw new Error('Invalid GCS object size metadata.');
+    const metadata = await (async () => {
+      try {
+        const [result] = await this.getFile(bucket, key).getMetadata();
+        return result;
+      } catch (error) {
+        if (hasStatusCode(error, 404)) {
+          return null;
+        }
+        throw storageError('metadata lookup', error);
       }
+    })();
+    if (!metadata) return null;
 
-      return {
-        sizeBytes,
-        contentType: metadata.contentType ?? '',
-      };
-    } catch (error) {
-      if (hasStatusCode(error, 404)) {
-        return null;
-      }
-
-      throw error;
+    const sizeBytes = Number(metadata.size);
+    if (
+      metadata.size == null ||
+      !Number.isSafeInteger(sizeBytes) ||
+      sizeBytes < 0
+    ) {
+      throw new Error('Invalid GCS object size metadata.');
     }
+    return {
+      sizeBytes,
+      contentType: metadata.contentType ?? '',
+    };
   }
 
   async readStart(bucket: BucketKind, key: string, bytes: number): Promise<Buffer> {
@@ -153,7 +181,7 @@ export class GcsStorageDriver implements StorageDriver {
         return Buffer.alloc(0);
       }
 
-      throw error;
+      throw storageError('range read', error);
     }
   }
 
@@ -178,14 +206,17 @@ export class GcsStorageDriver implements StorageDriver {
       Date.now() + opts.ttlSeconds * 1000,
     );
 
-    const [downloadUrl] = await this.getFile(bucket, key).getSignedUrl({
-      version: 'v4',
-      action: 'read',
-      expires: expiresAt,
-      responseDisposition: attachmentDisposition(opts.downloadName),
-    });
-
-    return downloadUrl;
+    try {
+      const [downloadUrl] = await this.getFile(bucket, key).getSignedUrl({
+        version: 'v4',
+        action: 'read',
+        expires: expiresAt,
+        responseDisposition: attachmentDisposition(opts.downloadName),
+      });
+      return downloadUrl;
+    } catch (error) {
+      throw storageError('download signing', error);
+    }
   }
 
   async delete(bucket: BucketKind, key: string): Promise<void> {
@@ -197,7 +228,7 @@ export class GcsStorageDriver implements StorageDriver {
         return;
       }
 
-      throw error;
+      throw storageError('deletion', error);
     }
   }
 }

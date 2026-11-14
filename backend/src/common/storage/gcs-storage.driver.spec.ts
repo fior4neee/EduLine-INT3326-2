@@ -66,6 +66,8 @@ describe('GcsStorageDriver', () => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/pdf',
+          'x-goog-if-generation-match': '0',
+          'x-goog-content-length-range': `1,${100 * 1024 * 1024}`,
         },
         expiresAt,
       });
@@ -83,6 +85,10 @@ describe('GcsStorageDriver', () => {
         action: 'write',
         expires: expiresAt,
         contentType: 'application/pdf',
+        extensionHeaders: {
+          'x-goog-if-generation-match': '0',
+          'x-goog-content-length-range': `1,${100 * 1024 * 1024}`,
+        },
       });
     });
 
@@ -91,7 +97,7 @@ describe('GcsStorageDriver', () => {
         'https://example.test/submission-upload',
       ]);
 
-      await driver.signUpload('submissions', 'answer.pdf', {
+      const result = await driver.signUpload('submissions', 'answer.pdf', {
         contentType: 'application/pdf',
         maxBytes: 100 * 1024 * 1024,
         ttlSeconds: 900,
@@ -103,6 +109,17 @@ describe('GcsStorageDriver', () => {
 
       expect(mockBucket.file).toHaveBeenCalledWith(
         'answer.pdf',
+      );
+      expect(result.headers).toEqual({
+        'Content-Type': 'application/pdf',
+        'x-goog-if-generation-match': '0',
+        'x-goog-content-length-range': `1,${100 * 1024 * 1024}`,
+      });
+      expect(mockFile.getSignedUrl).toHaveBeenCalledWith(
+        expect.objectContaining({ extensionHeaders: {
+          'x-goog-if-generation-match': '0',
+          'x-goog-content-length-range': `1,${100 * 1024 * 1024}`,
+        } }),
       );
     });
 
@@ -123,6 +140,8 @@ describe('GcsStorageDriver', () => {
 
       expect(result.headers).toEqual({
         'Content-Type': 'video/mp4',
+        'x-goog-if-generation-match': '0',
+        'x-goog-content-length-range': `1,${200 * 1024 * 1024}`,
       });
 
       expect(result.expiresAt).toEqual(
@@ -134,11 +153,15 @@ describe('GcsStorageDriver', () => {
         action: 'write',
         expires: new Date(now + 600 * 1000),
         contentType: 'video/mp4',
+        extensionHeaders: {
+          'x-goog-if-generation-match': '0',
+          'x-goog-content-length-range': `1,${200 * 1024 * 1024}`,
+        },
       });
     });
 
-    it('propagates URL signing errors', async () => {
-      const error = new Error('Signing failed');
+    it('sanitizes URL signing errors', async () => {
+      const error = Object.assign(new Error('https://example.test/?X-Goog-Signature=fake-secret'), { code: 403 });
 
       mockFile.getSignedUrl.mockRejectedValue(error);
 
@@ -148,11 +171,21 @@ describe('GcsStorageDriver', () => {
           maxBytes: 100 * 1024 * 1024,
           ttlSeconds: 900,
         }),
-      ).rejects.toBe(error);
+      ).rejects.toMatchObject({ message: 'GCS upload signing failed (HTTP 403).' });
+    });
+
+    it('rejects invalid size limits before calling the SDK', async () => {
+      for (const maxBytes of [0, -1, 1.5, NaN, Infinity]) {
+        await expect(driver.signUpload('media', 'demo.pdf', {
+          contentType: 'application/pdf', maxBytes, ttlSeconds: 900,
+        })).rejects.toThrow('Invalid upload size limit.');
+      }
+      expect(mockStorage.bucket).not.toHaveBeenCalled();
+      expect(mockFile.getSignedUrl).not.toHaveBeenCalled();
     });
   });
 
-// Verify private submission download URLs.
+  // Verify private submission download URLs.
   describe('signDownload', () => {
     const now = 1760000000000;
 
@@ -259,8 +292,8 @@ describe('GcsStorageDriver', () => {
       expect(mockFile.getSignedUrl).not.toHaveBeenCalled();
     });
 
-    it('propagates download signing errors', async () => {
-      const error = new Error('Download signing failed');
+    it('sanitizes download signing errors', async () => {
+      const error = new Error('Bearer fake-token; Signature=fake-secret');
 
       mockFile.getSignedUrl.mockRejectedValue(error);
 
@@ -268,7 +301,7 @@ describe('GcsStorageDriver', () => {
         driver.signDownload('submissions', 'answer.pdf', {
           ttlSeconds: 300,
         }),
-      ).rejects.toBe(error);
+      ).rejects.toMatchObject({ message: 'GCS download signing failed.' });
     });
   });
 
@@ -386,14 +419,14 @@ describe('GcsStorageDriver', () => {
       ).resolves.toBeNull();
     });
 
-    it('propagates permission errors', async () => {
-      const error = { code: 403 };
+    it('sanitizes permission errors while retaining the HTTP code', async () => {
+      const error = { code: 403, message: 'Bearer fake-token' };
 
       mockFile.getMetadata.mockRejectedValue(error);
 
       await expect(
         driver.stat('media', 'demo.pdf'),
-      ).rejects.toBe(error);
+      ).rejects.toMatchObject({ message: 'GCS metadata lookup failed (HTTP 403).' });
     });
 
     it('rejects invalid size metadata', async () => {
@@ -454,6 +487,16 @@ describe('GcsStorageDriver', () => {
         driver.readStart('media', 'empty.pdf', 5),
       ).resolves.toEqual(Buffer.alloc(0));
     });
+
+    it('sanitizes SDK range-read errors', async () => {
+      mockFile.download.mockRejectedValue(Object.assign(
+        new Error('Bearer fake-token; Signature=fake-secret'), { code: '503' },
+      ));
+      const result = driver.readStart('media', 'demo.pdf', 5);
+      await expect(result).rejects.toMatchObject({ message: 'GCS range read failed (HTTP 503).' });
+      await expect(result).rejects.not.toHaveProperty('cause');
+      await expect(result).rejects.toHaveProperty('stack', expect.not.stringContaining('fake-secret'));
+    });
   });
 
   // Verify deletion and idempotent missing-object handling.
@@ -478,14 +521,14 @@ describe('GcsStorageDriver', () => {
       ).resolves.toBeUndefined();
     });
 
-    it('propagates other storage errors', async () => {
-      const error = { code: 500 };
+    it('sanitizes other storage errors', async () => {
+      const error = { code: 500, message: 'Signature=fake-secret' };
 
       mockFile.delete.mockRejectedValue(error);
 
       await expect(
         driver.delete('media', 'demo.pdf'),
-      ).rejects.toBe(error);
+      ).rejects.toMatchObject({ message: 'GCS deletion failed (HTTP 500).' });
     });
   });
 });
