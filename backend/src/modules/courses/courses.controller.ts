@@ -61,7 +61,7 @@ export class CoursesController {
     return paginated(await this.courses.present(page.data), page.meta.total, query);
   }
 
-  @Roles('Instructor', 'Admin')
+  @Roles('Admin')
   @Post('courses')
   async create(@CurrentUser() user: AuthUser, @Body() dto: CreateCourseDto) {
     return this.courses.presentOne(await this.courses.create(user, dto));

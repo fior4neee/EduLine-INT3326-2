@@ -354,6 +354,12 @@ function EnrollmentBox({
             <p className="mt-3 text-sm text-slate-600">
               Bạn đã hoàn thành khóa học. Bạn vẫn xem được nội dung và kết quả của mình.
             </p>
+            <Link
+              to={`/courses/${course.slug}/final-quiz`}
+              className="mt-4 flex h-12 items-center justify-center rounded-xl bg-violet-600 font-semibold text-white hover:bg-violet-700"
+            >
+              Làm quiz tổng kết
+            </Link>
             {firstLessonId && (
               <Link
                 to={`/courses/${course.slug}/lessons/${firstLessonId}`}

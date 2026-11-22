@@ -229,7 +229,8 @@ model Course {
   enrollments               Enrollment[]
   modules                   Module[]
   lessons                   Lesson[]
-  quizzes                   Quiz[]
+  quizzes                   Quiz[]           @relation("CourseQuizzes")
+  finalQuiz                 Quiz?            @relation("CourseFinalQuiz")
   assignments               Assignment[]
   lessonProgress            LessonProgress[]
   notificationSubscriptions NotificationSubscription[]
@@ -337,16 +338,18 @@ model Lesson {
 
 model Quiz {
   id                     Int    @id @default(autoincrement())
-  lessonId               Int    @map("lesson_id")
+  lessonId               Int?   @map("lesson_id")
   courseId               Int    @map("course_id")
+  finalCourseId          Int?   @unique @map("final_course_id")
   title                  String
   passingScorePercentage Int    @default(80) @map("passing_score_percentage")
   // null = untimed / unlimited attempts. Rules to be finalized later.
   timeLimitMinutes       Int?   @map("time_limit_minutes")
   maxAttempts            Int?   @map("max_attempts")
 
-  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson    Lesson?       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  course    Course        @relation("CourseQuizzes", fields: [courseId], references: [id], onDelete: Cascade)
+  finalCourse Course?     @relation("CourseFinalQuiz", fields: [finalCourseId], references: [id], onDelete: Cascade)
   questions Question[]
   attempts  QuizAttempt[]
 

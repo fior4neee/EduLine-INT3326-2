@@ -148,7 +148,7 @@ export class AnalyticsService {
     const [quizzes, rows] = await Promise.all([
       this.prisma.quiz.findMany({
         where: { courseId },
-        orderBy: [{ lesson: { module: { sortOrder: 'asc' } } }, { lesson: { sortOrder: 'asc' } }],
+        orderBy: [{ lessonId: 'asc' }, { id: 'asc' }],
         select: { id: true, lessonId: true, title: true },
       }),
       this.prisma.quizAttempt.groupBy({
@@ -166,7 +166,7 @@ export class AnalyticsService {
       const maxScore = mine.reduce((n, r) => n + (r._sum.maxScore ?? 0), 0);
       return {
         quizId: toPublicId('quiz', q.id),
-        lessonId: toPublicId('lesson', q.lessonId),
+        lessonId: q.lessonId === null ? null : toPublicId('lesson', q.lessonId),
         title: q.title,
         attempts,
         averageScorePercentage: ratioPercent(score, maxScore),

@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Archive, BarChart3, ClipboardList, Eye, Globe, KeyRound, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   ENROLLMENT_BADGE,
@@ -9,6 +9,7 @@ import {
   VISIBILITY_BADGE,
   VISIBILITY_LABEL,
 } from "../lib/course-format";
+import { useAuth } from "../auth/auth-context";
 import { getErrorMessage } from "../services/api";
 import {
   archiveCourse,
@@ -38,17 +39,19 @@ import {
   type AssignmentInput,
   type SubmissionType,
 } from "../services/assignments";
+import FinalQuizEditor from "../components/finalQuizEditor";
 
 const inputClass =
   "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500";
 
 export default function InstructorCourseManagePage() {
   const { courseId = "" } = useParams();
-  const created = (useLocation().state as { created?: boolean } | null)?.created;
+  const { user } = useAuth();
+  const isAdmin = user?.accountType === "Admin";
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [students, setStudents] = useState<CourseStudent[]>([]);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState(created ? "Đã tạo bản nháp. Thêm chương và bài học, rồi xuất bản." : "");
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
   const [moduleTitle, setModuleTitle] = useState("");
@@ -107,7 +110,7 @@ export default function InstructorCourseManagePage() {
 
   return (
     <main className="mx-auto max-w-[1100px] px-6 py-10 lg:px-10">
-      <Link to="/instructor/courses" className="text-sm font-semibold text-blue-600 hover:underline">
+      <Link to={isAdmin ? "/admin/courses" : "/instructor/courses"} className="text-sm font-semibold text-blue-600 hover:underline">
         ← Khóa học tôi dạy
       </Link>
 
@@ -207,8 +210,11 @@ export default function InstructorCourseManagePage() {
       </section>
 
       {/* Outline */}
+      <FinalQuizEditor courseId={course.id} />
+
       <section className="mt-8">
         <h2 className="text-xl font-bold text-slate-900">Nội dung</h2>
+        {!isAdmin && <p className="mt-1 text-sm text-slate-500">Liên hệ Admin nếu cần thêm chương mới.</p>}
         <div className="mt-4 space-y-4">
           {course.modules.map((m) => (
             <div key={m.id} className="rounded-2xl border border-slate-200">
@@ -325,6 +331,7 @@ export default function InstructorCourseManagePage() {
             </div>
           ))}
         </div>
+        {isAdmin && (
         <form onSubmit={onAddModule} className="mt-4 flex flex-wrap gap-2">
           <input required maxLength={200} value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)}
             placeholder="Tên chương mới, ví dụ: Chương 1: Giới thiệu" className={`${inputClass} min-w-[280px] flex-1`} />
@@ -333,6 +340,7 @@ export default function InstructorCourseManagePage() {
             <Plus size={16} /> Thêm chương
           </button>
         </form>
+        )}
       </section>
 
       {/* Students */}

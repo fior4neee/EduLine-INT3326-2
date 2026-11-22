@@ -4,7 +4,7 @@ import type { Paginated } from "./auth";
 
 export interface QuizAnalytics {
   quizId: string;
-  lessonId: string;
+  lessonId: string | null;
   title: string;
   attempts: number;
   averageScorePercentage: number | null;

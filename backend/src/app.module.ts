@@ -25,6 +25,7 @@ import { EnrollmentsModule } from './modules/enrollments/enrollments.module';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
+import { QuizzesModule } from './modules/quizzes/quizzes.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -69,6 +70,7 @@ import { UsersModule } from './modules/users/users.module';
     OutboxProcessorModule,
     AssignmentsModule,
     AnalyticsModule,
+    QuizzesModule,
   ],
   providers: [
     // Order matters: authenticate, then check role, then rate limit per user.

@@ -19,6 +19,7 @@ import InstructorAnalyticsPage from "./pages/instructorAnalyticsPage";
 import NotificationsPage from "./pages/notificationsPage";
 import GradebookPage from "./pages/gradebookPage";
 import StudentDashboardPage from "./pages/studentDashboardPage";
+import CourseFinalQuizPage from "./pages/courseFinalQuizPage";
 
 function HomePage() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:idOrSlug" element={<CourseDetailPage />} />
+          <Route path="/courses/:idOrSlug/final-quiz" element={<RequireAuth roles={["Student"]}><CourseFinalQuizPage /></RequireAuth>} />
           <Route path="/courses/:idOrSlug/lessons/:lessonId" element={<LessonPage />} />
           <Route
             path="/dashboard"
@@ -67,7 +69,7 @@ export default function App() {
           <Route
             path="/instructor/courses"
             element={
-              <RequireAuth roles={["Instructor", "Admin"]}>
+              <RequireAuth roles={["Instructor"]}>
                 <InstructorCoursesPage />
               </RequireAuth>
             }

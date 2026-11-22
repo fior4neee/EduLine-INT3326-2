@@ -32,7 +32,7 @@ export class ContentController {
     return this.content.getLesson(user, id);
   }
 
-  @Roles('Instructor', 'Admin')
+  @Roles('Admin')
   @Post('courses/:id/modules')
   createModule(
     @CurrentUser() user: AuthUser,
