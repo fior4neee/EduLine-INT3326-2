@@ -153,6 +153,7 @@ model User {
   notifications             Notification[]
   notificationSubscriptions NotificationSubscription[]
   lessonProgress            LessonProgress[]
+  tutorUsage                TutorUsage[]
 
   @@index([instructorRequestStatus])
   @@map("users")
@@ -587,4 +588,40 @@ model OutboxEvent {
 
   @@index([publishedAt, createdAt])
   @@map("outbox_events")
+}
+
+// ─── AI tutor ───────────────────────────────────────────────────────────────
+
+// Public catalog text the tutor may quote, one row per course / instructor /
+// help topic, with its embedding (AITeamVN/Vietnamese_Embedding, 1024 dims).
+// Rebuilt by TutorIndexService from an allowlist of public fields only: no
+// emails, passwords, tokens or student data are ever written here.
+model TutorChunk {
+  id          Int                         @id @default(autoincrement())
+  // "course:12", "instructor:<uuid>", "help:enroll". Stable across reindexes.
+  sourceKey   String                      @unique @map("source_key")
+  // "course" | "instructor" | "help"
+  kind        String
+  courseId    Int?                        @map("course_id")
+  title       String
+  content     String
+  // SHA-256 of title + content: unchanged text is not embedded again.
+  contentHash String                      @map("content_hash")
+  embedding   Unsupported("vector(1024)")?
+  updatedAt   DateTime                    @updatedAt @map("updated_at")
+
+  @@index([courseId])
+  @@map("tutor_chunks")
+}
+
+// Questions asked per user per day (UTC), for the daily cap. No question text is stored.
+model TutorUsage {
+  userId String   @map("user_id") @db.Uuid
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("tutor_usage")
 }

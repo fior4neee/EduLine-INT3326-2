@@ -1,6 +1,7 @@
 
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import Navbar from "./components/navbar";
+import TutorChat from "./components/tutorChat";
 import HeroSection from "./components/heroSection";
 import FeaturedCourses from "./components/featuredCourse";
 import LoginPage from "./pages/loginPage";
@@ -35,6 +36,7 @@ function MainLayout() {
     <>
       <Navbar />
       <Outlet />
+      <TutorChat />
     </>
   );
 }

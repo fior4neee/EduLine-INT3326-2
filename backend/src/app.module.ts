@@ -26,6 +26,7 @@ import { HealthModule } from './modules/health/health.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { QuizzesModule } from './modules/quizzes/quizzes.module';
+import { TutorModule } from './modules/tutor/tutor.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -71,6 +72,7 @@ import { UsersModule } from './modules/users/users.module';
     AssignmentsModule,
     AnalyticsModule,
     QuizzesModule,
+    TutorModule,
   ],
   providers: [
     // Order matters: authenticate, then check role, then rate limit per user.

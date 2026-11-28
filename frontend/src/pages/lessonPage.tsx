@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/auth-context";
 import AssignmentPanel from "../components/assignmentPanel";
+import LessonQuizPanel from "../components/lessonQuizPanel";
 import { getErrorMessage } from "../services/api";
 import { getCourse, type CourseDetail, type LessonType } from "../services/courses";
 import {
@@ -233,11 +234,22 @@ export default function LessonPage() {
               </p>
             ))}
 
-          {lesson.type === "Quiz" && (
-            <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
-              Bài kiểm tra sẽ có ở tuần 6.
-            </p>
-          )}
+          {lesson.type === "Quiz" &&
+            (lesson.quizId ? (
+              <LessonQuizPanel
+                key={lesson.quizId}
+                quizId={lesson.quizId}
+                isStaff={course.viewer.isStaff}
+                onPassed={() => {
+                  void refreshCourseProgress();
+                  void getLessonProgress(lesson.id).then(setLessonProgress).catch(() => undefined);
+                }}
+              />
+            ) : (
+              <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
+                Bài kiểm tra chưa được tạo cho bài học này.
+              </p>
+            ))}
         </div>
 
         {/* Completion */}
@@ -259,6 +271,8 @@ export default function LessonPage() {
             <span className="text-sm text-slate-500">
               Xem ít nhất 90% video để hoàn thành ({lessonProgress?.percent ?? 0}% đã xem).
             </span>
+          ) : canRecord && lesson.type === "Quiz" ? (
+            <span className="text-sm text-slate-500">Đạt bài kiểm tra để hoàn thành bài học.</span>
           ) : null}
           {notice && <span className="text-sm text-slate-600">{notice}</span>}
         </div>

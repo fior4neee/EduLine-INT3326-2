@@ -98,6 +98,39 @@ export class EnvironmentVariables {
   @IsString()
   PUBSUB_TOPIC: string = '';
 
+  // AI tutor (docs/ai-tutor.md). Both keys empty = the tutor answers 503
+  // TUTOR_NOT_CONFIGURED. Keys stay on the server: never in the frontend or logs.
+  @IsString()
+  DEEPSEEK_API_KEY: string = '';
+
+  @IsString()
+  DEEPSEEK_BASE_URL: string = 'https://api.deepseek.com';
+
+  @IsString()
+  DEEPSEEK_MODEL: string = 'deepseek-flash';
+
+  // Hugging Face token (read access) for the hosted embedding model.
+  @IsString()
+  HF_TOKEN: string = '';
+
+  @IsString()
+  EMBEDDING_MODEL: string = 'AITeamVN/Vietnamese_Embedding';
+
+  @IsString()
+  EMBEDDING_BASE_URL: string = 'https://router.huggingface.co/hf-inference/models';
+
+  // Questions per user per day (UTC). Per minute: 10, fixed in the controller.
+  @IsInt()
+  @Min(1)
+  @Max(10_000)
+  TUTOR_DAILY_LIMIT: number = 100;
+
+  // How often the catalog is re-indexed (only changed text is embedded again). 0 = off.
+  @IsInt()
+  @Min(0)
+  @Max(86_400_000)
+  TUTOR_REINDEX_INTERVAL_MS: number = 3_600_000;
+
   // File storage for lesson media and submissions:
   //   local = files under STORAGE_LOCAL_DIR, links served by this API (development)
   //   gcs   = Cloud Storage (M6; media viewing requires CDN settings)

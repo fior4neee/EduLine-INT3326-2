@@ -41,7 +41,8 @@ async function submit(t: TestApp, attemptId: number) {
         {
           userId: attempt.userId,
           courseId: attempt.quiz.courseId,
-          lessonId: attempt.quiz.lessonId,
+          // Lesson quizzes always have a lesson (final quizzes are tested elsewhere).
+          lessonId: attempt.quiz.lessonId!,
         },
         tx,
       );

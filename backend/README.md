@@ -678,6 +678,19 @@ Tasks 5.7, 6.2, 6.4 and 7.2 of [docs/cloud-data-plan.md](docs/cloud-data-plan.md
 | 68 | **Outbox events go to Pub/Sub on the cloud.** When `PUBSUB_TOPIC` is set, the outbox processor publishes each event (`data`: `{eventId, type, occurredAt, data}`, attributes `eventId`, `type`) and marks it handled; it no longer creates notifications itself. When it is empty (local development, tests), the API handles events in-process as before. A failed publish leaves the event unpublished and retries it. Consumers must ignore an `eventId` they have already handled. | ADR-005. Team decision: Pub/Sub only on the cloud, so **cloud notifications stop until M6's worker consumes the `notifications` topic**. |
 | 69 | New dependency `@google-cloud/pubsub` **5.3.1** (6.x needs Node 22; the API image runs Node 20). | |
 
+### Changes as of 28/11/2026
+
+| # | Change | Reason |
+|---|---|---|
+| 70 | **Lesson quizzes** (`LessonQuizzesService`): students take the quiz of a `Quiz` lesson — start (or resume), save answers as they go, submit, see the result. Built to [docs/quiz-submission-design.md](docs/quiz-submission-design.md) §3: starting is idempotent (partial unique index), saving is refused after submit or after `expiresAt` + 30 s (`409 ATTEMPT_CLOSED`), submit claims the attempt with a conditional update so a double submit returns the same result, `maxAttempts` gives `422 MAX_ATTEMPTS_REACHED`, and an expired attempt nobody submitted is finished the next time the student opens the quiz (no cron job). Tests Q01–Q08 in `test/lesson-quizzes.int-spec.ts`. | Week 6. Until now only course final quizzes (M4) had endpoints, so `Quiz` lessons could not be completed and courses containing one never reached 100 %. |
+| 71 | **Passing a lesson quiz completes the lesson** (M3's `markLessonCompleted`, in the submit transaction), which can complete the course. A failed attempt changes nothing. | M3 progress rules (§4.2 of m3-plan.md). |
+| 72 | **Questions are sent only inside an attempt**, so a timed quiz cannot be read before the clock starts. Results show which answers were right (`correct`, `pointsAwarded`), never the correct option. Course staff get the answer key from `GET /quizzes/{id}` and can read any student's attempt. | Answers cannot be passed on to classmates or kept for later attempts. |
+| 73 | Course final quizzes keep their own routes (`/final-quiz/…`, M4) and answer 404 on the lesson quiz routes. | Two flows with different rules (final quiz: Completed students only). |
+| 74 | **AI tutor** (`src/modules/tutor/`, design in [docs/ai-tutor.md](docs/ai-tutor.md)): `POST /tutor/ask` for logged-in users, answering from the **public catalog only** with DeepSeek (`deepseek-flash`) and `AITeamVN/Vietnamese_Embedding` vectors in pgvector. Refuses non-educational questions; for mixed ones it answers the educational part and the server adds a fixed disclaimer. Injection guard on the question, sanitized and JSON-quoted documents, output filter for secrets and links, 10 questions/min and 100/day per user. | Week 8 advanced feature. Replaces the planned Vertex AI (see docs/ai-tutor.md §1). |
+| 75 | Migration `20261128000000_ai_tutor`: `CREATE EXTENSION vector`, tables `tutor_chunks` (public text + `vector(1024)`) and `tutor_usage` (per-user daily count, no question text stored). | Needs pgvector on Cloud SQL before deploy (integration-review #24). |
+| 76 | AI tutor works **without embeddings**: chunks are stored as text, and when Hugging Face is unavailable (no token, `402` no credits, outage) retrieval uses keyword search (`keyword-search.ts`). Only `DEEPSEEK_API_KEY` is required. Friendlier tone and refusal texts; the model no longer writes course paths (the app shows the links). |
+| 77 | AI tutor answers use light formatting (paragraphs, `- ` lists, **bold**, *italic*, __underline__), rendered by the widget as React elements only (`tutorRichText.tsx`): still no HTML or links. |
+
 ---
 
 ## 6. Jobs for later
@@ -752,5 +765,10 @@ Base path `/api/v1`. Full request/response shapes are in Swagger (`/api/docs`). 
 | `POST /assignments/{id}/submissions/upload-url` | Student, Active enrollment | `{fileName, contentType?, sizeBytes}` → `{key, uploadUrl, method, headers, expiresAt}`. Assignment must accept `FileUpload`; extension in `allowedExtensions`; ≤ 100 MB |
 | `POST /assignments/{id}/submissions` | Student, Active enrollment | `{textBody}` **or** `{fileKey, fileName}` (after the `PUT`), not both. Replacing a file deletes the old one |
 | `GET /submissions/{id}/download-url` | the submitter, course staff | `{url, expiresAt}`, valid 5 minutes, always downloads (never shown in the browser) |
+| `GET /quizzes/{id}` | anyone who can open the lesson | Lesson quiz (`quizId` from `GET /lessons/{id}`). Student: summary + own attempts (`attemptsUsed`, `attemptsRemaining`, `canStart`, `openAttempt`, `bestResult`), no questions. Course staff: questions with `correctOptionIndex` |
+| `POST /quizzes/{id}/attempts` | Student, Active enrollment | Start or resume → attempt with its questions. `422 MAX_ATTEMPTS_REACHED` |
+| `PUT /attempts/{id}/answers` | the student who owns it | `{answers: [{questionId, selectedOptionIndex}]}`; any subset. `409 ATTEMPT_CLOSED` after submit or past the time limit |
+| `POST /attempts/{id}/submit` | the student who owns it | `{answers?}` saved first (ignored past the time limit). Idempotent. Returns the attempt with `result` and per-question `correct` |
+| `GET /attempts/{id}` | the student who owns it, course staff | The attempt; finishes it first if its time ran out |
 
 "Course staff" = an Instructor listed on the course, or any Admin. Every error has the shape `{ "error": { "code", "message", "details", "requestId" } }`; the `code` values are stable and meant for the frontend to switch on (e.g. `ALREADY_ENROLLED`, `PREREQUISITES_NOT_MET`, `INVALID_COURSE_PASSWORD`).

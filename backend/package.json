@@ -21,7 +21,8 @@
     "seed:catalog": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-catalog.ts",
     "eval:scoring": "ts-node --transpile-only scripts/eval/scoring-vmlu.ts",
     "eval:progress": "ts-node --transpile-only scripts/eval/progress-replay.ts",
-    "eval:analytics": "ts-node --transpile-only scripts/eval/analytics-crosscheck.ts"
+    "eval:analytics": "ts-node --transpile-only scripts/eval/analytics-crosscheck.ts",
+    "eval:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-eval.ts"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"

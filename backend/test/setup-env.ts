@@ -14,6 +14,11 @@ process.env.RATE_LIMIT_MAX = '1000000';
 process.env.AUTH_RATE_LIMIT_MAX = '1000000';
 // Tests call OutboxProcessor.processPending() themselves.
 process.env.OUTBOX_POLL_INTERVAL_MS = '0';
+// The AI tutor never calls real models in tests (tutor.int-spec.ts fakes them);
+// these override any keys in backend/.env.
+process.env.TUTOR_REINDEX_INTERVAL_MS = '0';
+process.env.DEEPSEEK_API_KEY = '';
+process.env.HF_TOKEN = '';
 process.env.ASSIGNMENT_REMINDER_INTERVAL_MS = '0';
 // Uploaded test files go to a temporary folder, never into backend/uploads.
 process.env.STORAGE_DRIVER = 'local';
