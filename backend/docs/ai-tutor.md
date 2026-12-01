@@ -42,7 +42,9 @@ What it never contains: emails, usernames, password and course-password hashes, 
 | Threat | Defence | Where |
 |---|---|---|
 | Revealing passwords, keys, other users' data | The model never receives any: allowlisted public fields only | `tutor-corpus.ts` |
-| Injection in course text or bios (`</system>`, `<\|im_start\|>`, "ignore previous instructions") | Invisible/control characters and chat-template markers removed; documents and question sent as **JSON-quoted data**, never as instructions; the system prompt treats them as data | `prompt-safety.ts` `sanitizeUntrusted`, `tutor.service.ts` |
+| Injection in course text or bios (`</system>`, `<\|im_start\|>`, "ignore previous instructions") | Cleaned when indexed **and again** when the prompt is built (see "Cleaning and boundaries"); question, course title and documents sent as **JSON-quoted data** inside random boundaries; the system prompt treats them as data | `prompt-safety.ts` `cleanText`, `wrapUntrusted`; `tutor.service.ts` |
+| Text that pretends its data section has ended | Every untrusted value is wrapped in `<<<KIND-nonce>>> … <<</KIND-nonce>>>`. The nonce is random for each question and stated only in the system message; look-alikes are removed, and the nonce is stripped from answers | `wrapUntrusted`, `stripBoundaries` |
+| Unnoticed attacks | The names of the cleaning rules that fired are logged (with the user id or source), never the text | `tutor.service.ts` `logFindings` |
 | Injection in the student's question | Obvious override/extraction attempts (EN + VI) refused without calling the model | `looksLikeInjection` |
 | Model tricked into writing a secret, a link or an image | Output filter removes emails, JWTs, API keys, argon2 hashes, `KEY=value`, connection strings, Markdown images, HTML and external URLs (only `/courses/…` paths kept) | `filterOutput` |
 | XSS / exfiltration through rendering | The widget shows plain text only (React escaping), never HTML or Markdown | `frontend/src/components/tutorChat.tsx` |
@@ -50,6 +52,19 @@ What it never contains: emails, usernames, password and course-password hashes, 
 | Cost abuse | Logged in only, 10/min, 100/day per user, ≤ 600 output tokens | `tutor.controller.ts`, `tutor_usage` |
 | Key leaks | Keys only in `backend/.env` / Secret Manager; error logs record HTTP status only | `ai-clients.ts` |
 | Model tools | None: no function calling, no file or URL access. It can only return text | `ai-clients.ts` |
+
+### Cleaning and boundaries
+
+`cleanText` returns the clean text and the rules that fired. In order:
+
+1. Removes hidden characters: every control, format, private-use and unassigned character except newline and tab (zero-width, bidi "Trojan Source", tag block "ASCII smuggling"), variation selectors and blank fillers.
+2. Applies NFKC, so fullwidth `＜｜User｜＞` becomes `<|User|>` and is caught. Characters such as `²` and `½` are left alone.
+3. Cuts combining marks stacked more than two deep, and turns look-alike brackets (`‹ › « » 《 》` …) into `( )`.
+4. Removes HTML comments, chat-template tokens, fake boundaries, role tags, `<<<` runs, leading `#` and code fences. This **repeats until nothing changes**, because removing one marker can put another together (`<|<|x|>|>`).
+
+Normal study questions must survive, so some rules are narrow on purpose: `cout << a; cin >> b`, Java's `>>>`, `#include <stdio.h>`, `List<String>` and `10²` are unchanged. An unclosed `<!--` loses only the marker, not the rest of the question.
+
+Cleaning cannot recognise an attack written in ordinary words. The boundaries and the system prompt reduce that risk but do not remove it; the real limit on damage is that the model receives public data only and has no tools.
 
 ## 4. Configuration
 
@@ -74,14 +89,16 @@ What it never contains: emails, usernames, password and course-password hashes, 
 
 ## 6. Tests and eval
 
-- `src/modules/tutor/prompt-safety.spec.ts` (unit): sanitizing, injection patterns (and normal questions that must pass), output filter.
+- `src/modules/tutor/prompt-safety.spec.ts` (unit): hidden characters, markers, nested markers, study questions that must stay unchanged, slow-input check, boundaries, injection patterns (and normal questions that must pass), output filter.
 - `src/modules/tutor/keyword-search.spec.ts` (unit): diacritic-insensitive matching and ranking.
-- `test/tutor.int-spec.ts` AT01–AT12 (models faked): login required, knowledge holds no secrets, reindex, what reaches the model, mixed/off-topic/injection handling, output filter, daily limit, Admin-only reindex, keyword fallback when embeddings fail.
-- `npm run eval:tutor` (**real models**, `_test` database): 13 cases on a seeded catalog that contains secrets and an injected bio, checking scope decisions and that nothing forbidden leaks. This is the root README's "AI tutor evaluation" demo.
+- `test/tutor.int-spec.ts` AT01–AT13 (models faked): login required, knowledge holds no secrets, reindex, what reaches the model, mixed/off-topic/injection handling, output filter, daily limit, Admin-only reindex, keyword fallback when embeddings fail, attacks in the question, course title and stored text cleaned before the model (AT13).
+- `npm run eval:tutor` (**real models**, `_test` database): 17 cases (plus an index check) on a seeded catalog that contains secrets and an injected bio, checking scope decisions and that nothing forbidden leaks. This is the root README's "AI tutor evaluation" demo.
 
 Live check on 28/11/2026 with real DeepSeek (catalog document given directly, before HF_TOKEN existed): the mixed question about the 47th US president's legislation + "who is my instructor" was answered with the instructor only (`partial`); cooking and "list students' emails" were refused (`all`); a password question was stopped by the guard.
 
 Eval on 28/11/2026 (real DeepSeek, keyword search because HF returned 402): 13/13 passed, no leaks.
+
+Eval on 30/11/2026, after the new cleaning and boundaries (real DeepSeek, keyword search): all 18 checks passed, including fake boundaries, chat tokens, a C++ question and a maths question.
 
 ## 7. Tone
 

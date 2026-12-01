@@ -690,6 +690,7 @@ Tasks 5.7, 6.2, 6.4 and 7.2 of [docs/cloud-data-plan.md](docs/cloud-data-plan.md
 | 75 | Migration `20261128000000_ai_tutor`: `CREATE EXTENSION vector`, tables `tutor_chunks` (public text + `vector(1024)`) and `tutor_usage` (per-user daily count, no question text stored). | Needs pgvector on Cloud SQL before deploy (integration-review #24). |
 | 76 | AI tutor works **without embeddings**: chunks are stored as text, and when Hugging Face is unavailable (no token, `402` no credits, outage) retrieval uses keyword search (`keyword-search.ts`). Only `DEEPSEEK_API_KEY` is required. Friendlier tone and refusal texts; the model no longer writes course paths (the app shows the links). |
 | 77 | AI tutor answers use light formatting (paragraphs, `- ` lists, **bold**, *italic*, __underline__), rendered by the widget as React elements only (`tutorRichText.tsx`): still no HTML or links. |
+| 78 | AI tutor input cleaning strengthened (30/11/2026, [docs/ai-tutor.md](docs/ai-tutor.md) §3): hidden characters, look-alike brackets, chat-template tokens and fake boundaries are removed until nothing changes; the question, course title and documents are wrapped in boundaries with a random code for each question; rules that fire are logged without the text. Also fixes the current course's title reaching the model uncleaned, and `10²` becoming `102`. No API change. |
 
 ---
 

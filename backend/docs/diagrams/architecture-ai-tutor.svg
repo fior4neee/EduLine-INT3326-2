@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1782" height="1310" viewBox="0 0 1782 1310" role="img" aria-label="EduLine architecture with the AI tutor"><defs><marker id="m98a2b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#98a2b3"/></marker><marker id="mc792ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c792ff"/></marker><marker id="mf39a5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f39a5e"/></marker><marker id="m8ba4ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8ba4ff"/></marker></defs>
+<rect x="0" y="0" width="1782" height="1310" rx="0" fill="#0f141b" stroke="none" stroke-width="1.6"/>
+<rect x="16" y="20" width="380" height="1032" rx="12" fill="#14342b" stroke="none" stroke-width="1.6"/>
+<rect x="476" y="20" width="600" height="1032" rx="12" fill="#1b2446" stroke="none" stroke-width="1.6"/>
+<rect x="1266" y="20" width="500" height="1032" rx="12" fill="#46280f" stroke="none" stroke-width="1.6"/>
+<text x="40" y="56" fill="#5cc9a5" font-size="20" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Data &amp; async · GCP</text>
+<text x="500" y="56" fill="#8ba4ff" font-size="20" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Backend · NestJS API (Cloud Run "api")</text>
+<text x="1290" y="56" fill="#f39a5e" font-size="20" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Frontend · React 19 + Vite</text>
+<rect x="40" y="74" width="332" height="130" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
+<text x="56" y="101" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Cloud Scheduler</text>
+<text x="56" y="126" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">outbox-flush · every 1 min</text>
+<text x="56" y="147" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">assignment-reminders · 15 min</text>
+<text x="56" y="172" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">POST /api/v1/internal/*</text>
+<text x="56" y="191" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">header X-Internal-Token</text>
+<rect x="40" y="226" width="332" height="172" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="56" y="253" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Secret Manager</text>
+<text x="56" y="278" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">database-url</text>
+<text x="56" y="298" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">jwt-secret</text>
+<text x="56" y="318" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">internal-api-token</text>
+<text x="56" y="341" fill="#c792ff" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">deepseek-api-key · hf-token</text>
+<text x="56" y="360" fill="#c792ff" font-size="13" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">(planned; hf-token optional)</text>
+<text x="56" y="384" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">injected as env into Cloud Run</text>
+<rect x="40" y="420" width="332" height="224" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
+<text x="56" y="447" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">PostgreSQL 16</text>
+<text x="56" y="470" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Cloud SQL (Auth Proxy / socket)</text>
+<text x="56" y="495" fill="#c3cbd6" font-size="13.5" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">User · Course · Module · Lesson</text>
+<text x="56" y="515" fill="#c3cbd6" font-size="13.5" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">Enrollment · Quiz · Assignment</text>
+<text x="56" y="535" fill="#c3cbd6" font-size="13.5" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">Submission · Notification · Outbox</text>
+<rect x="54" y="556" width="304" height="76" rx="6" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
+<text x="68" y="578" fill="#f0e2ff" font-size="14" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">pgvector extension + tutor tables</text>
+<text x="68" y="599" fill="#eef2f7" font-size="13" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">tutor_chunks · text + vector(1024)</text>
+<text x="68" y="619" fill="#eef2f7" font-size="13" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">tutor_usage · daily question count</text>
+<rect x="40" y="660" width="332" height="96" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
+<text x="56" y="687" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Cloud Storage buckets</text>
+<text x="56" y="711" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">lesson media · submissions</text>
+<text x="56" y="734" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">local disk driver in dev</text>
+<rect x="40" y="800" width="332" height="90" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
+<text x="56" y="827" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Pub/Sub</text>
+<text x="56" y="850" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">topic notifications</text>
+<text x="56" y="872" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">→ notifications-dlq (5 tries)</text>
+<rect x="40" y="924" width="332" height="96" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
+<text x="56" y="951" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Worker (Cloud Run "worker")</text>
+<text x="56" y="975" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">POST /pubsub/notifications</text>
+<text x="56" y="999" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">fans out Notification rows</text>
+<rect x="500" y="74" width="512" height="142" rx="8" fill="#171d26" stroke="#6d8cf0" stroke-width="1.6"/>
+<text x="516" y="101" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Request pipeline</text>
+<text x="998" y="101" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">main.ts · app.module.ts</text>
+<rect x="514" y="116" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="571" y="139" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">helmet·CORS</text>
+<rect x="636" y="116" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="693" y="139" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">JwtAuthGuard</text>
+<rect x="758" y="116" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="815" y="139" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">RolesGuard</text>
+<rect x="880" y="116" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="937" y="139" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Throttler</text>
+<rect x="514" y="162" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="571" y="185" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Validation</text>
+<rect x="636" y="162" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="693" y="185" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Controller</text>
+<rect x="758" y="162" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="815" y="185" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Service</text>
+<rect x="880" y="162" width="114" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="937" y="185" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">ErrorFilter</text>
+<rect x="500" y="244" width="512" height="290" rx="8" fill="#171d26" stroke="#6d8cf0" stroke-width="1.6"/>
+<text x="516" y="271" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Feature modules</text>
+<text x="998" y="271" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">src/modules/*</text>
+<rect x="514" y="286" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="591" y="309" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">auth</text>
+<rect x="677" y="286" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="754" y="309" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">users</text>
+<rect x="840" y="286" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="917" y="309" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">courses</text>
+<rect x="514" y="332" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="591" y="355" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">enrollments</text>
+<rect x="677" y="332" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="754" y="355" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">content</text>
+<rect x="840" y="332" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="917" y="355" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">progress</text>
+<rect x="514" y="378" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="591" y="401" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">quizzes</text>
+<rect x="677" y="378" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="754" y="401" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">scoring</text>
+<rect x="840" y="378" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="917" y="401" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">assignments</text>
+<rect x="514" y="424" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="591" y="447" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">notifications</text>
+<rect x="677" y="424" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="754" y="447" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">analytics</text>
+<rect x="840" y="424" width="154" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="917" y="447" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">access policy</text>
+<rect x="514" y="470" width="154" height="50" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="591" y="500" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">health</text>
+<rect x="677" y="470" width="317" height="50" rx="5" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
+<text x="835.5" y="490" fill="#f0e2ff" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">tutor (AI tutor · RAG)</text>
+<text x="835.5" y="509" fill="#d9c2f5" font-size="12.5" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">pgvector search, keyword fallback</text>
+<rect x="500" y="562" width="512" height="194" rx="8" fill="#171d26" stroke="#6d8cf0" stroke-width="1.6"/>
+<text x="516" y="589" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Shared infrastructure</text>
+<text x="998" y="589" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">src/common/*</text>
+<rect x="514" y="606" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="633" y="631" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">PrismaModule</text>
+<rect x="760" y="606" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="879" y="631" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">CommonAuth · JWT · argon2</text>
+<rect x="514" y="654" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="633" y="679" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">StorageModule · signed URLs</text>
+<rect x="760" y="654" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="879" y="679" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Config · env validation</text>
+<rect x="514" y="702" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="633" y="727" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">MailModule (via outbox)</text>
+<rect x="760" y="702" width="238" height="40" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="879" y="727" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Logging · request id</text>
+<rect x="500" y="796" width="512" height="144" rx="8" fill="#171d26" stroke="#6d8cf0" stroke-width="1.6"/>
+<text x="516" y="823" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Events · transactional outbox</text>
+<text x="998" y="823" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">src/events/*</text>
+<text x="516" y="848" fill="#a3adba" font-size="13.5" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Event row is written in the same DB transaction, then published.</text>
+<text x="516" y="868" fill="#a3adba" font-size="13.5" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Without PUBSUB_TOPIC (local dev) events are handled in-process.</text>
+<rect x="514" y="888" width="148" height="38" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="588" y="912" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">OutboxService</text>
+<rect x="682" y="888" width="148" height="38" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="756" y="912" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">OutboxProcessor</text>
+<rect x="850" y="888" width="148" height="38" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="924" y="912" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">EventPublisher</text>
+<rect x="1290" y="74" width="452" height="162" rx="8" fill="#171d26" stroke="#d9824a" stroke-width="1.6"/>
+<text x="1306" y="101" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">services/api.ts · axios</text>
+<text x="1306" y="126" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">baseURL = VITE_API_BASE_URL</text>
+<text x="1306" y="154" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Access token in memory, refresh token in localStorage.</text>
+<text x="1306" y="176" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">On 401: one shared /auth/refresh, then retry once.</text>
+<text x="1306" y="212" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Error codes → Vietnamese messages.</text>
+<rect x="1290" y="264" width="452" height="270" rx="8" fill="#171d26" stroke="#d9824a" stroke-width="1.6"/>
+<text x="1306" y="291" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Domain services</text>
+<text x="1728" y="291" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">src/services/*</text>
+<rect x="1304" y="306" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1408" y="329" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">auth.ts</text>
+<rect x="1520" y="306" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1624" y="329" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">courses.ts</text>
+<rect x="1304" y="350" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1408" y="373" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">lessons.ts</text>
+<rect x="1520" y="350" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1624" y="373" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">assignments.ts</text>
+<rect x="1304" y="394" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1408" y="417" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">lessonQuiz.ts</text>
+<rect x="1520" y="394" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1624" y="417" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">finalQuiz.ts</text>
+<rect x="1304" y="438" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1408" y="461" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">notifications.ts</text>
+<rect x="1520" y="438" width="208" height="36" rx="5" fill="#252d39" stroke="none" stroke-width="1.6"/>
+<text x="1624" y="461" fill="#eef2f7" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">analytics.ts</text>
+<rect x="1304" y="482" width="424" height="38" rx="5" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
+<text x="1516" y="506" fill="#f0e2ff" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">tutor.ts</text>
+<rect x="1290" y="562" width="230" height="112" rx="8" fill="#171d26" stroke="#d9824a" stroke-width="1.6"/>
+<text x="1306" y="589" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">TanStack Query</text>
+<text x="1306" y="612" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">+ AuthProvider. Query cache</text>
+<text x="1306" y="633" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">and mutations. RequireAuth</text>
+<text x="1306" y="654" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">checks role per route.</text>
+<rect x="1534" y="562" width="208" height="112" rx="8" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
+<text x="1550" y="589" fill="#f0e2ff" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">TutorChat widget</text>
+<text x="1550" y="612" fill="#eef2f7" font-size="13" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">components/tutorChat.tsx</text>
+<text x="1550" y="633" fill="#d9c2f5" font-size="13.5" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Mounted once in App.tsx,</text>
+<text x="1550" y="654" fill="#d9c2f5" font-size="13.5" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">not a page. Needs login.</text>
+<rect x="1290" y="702" width="452" height="330" rx="8" fill="#171d26" stroke="#d9824a" stroke-width="1.6"/>
+<text x="1306" y="729" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Pages · react-router</text>
+<text x="1728" y="729" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">src/pages/*</text>
+<text x="1306" y="754" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Public</text>
+<text x="1306" y="774" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/ /courses /courses/:idOrSlug</text>
+<text x="1306" y="794" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/login /register</text>
+<text x="1306" y="820" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Student</text>
+<text x="1306" y="840" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/dashboard /my-courses</text>
+<text x="1306" y="860" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/courses/:idOrSlug/lessons/:lessonId</text>
+<text x="1306" y="880" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/courses/:idOrSlug/final-quiz</text>
+<text x="1306" y="906" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Instructor</text>
+<text x="1306" y="926" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/instructor/courses[/:courseId[/analytics]]</text>
+<text x="1306" y="946" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/instructor/assignments/:assignmentId</text>
+<text x="1306" y="972" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Admin</text>
+<text x="1306" y="992" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/admin/courses /admin/users</text>
+<text x="1306" y="1018" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Any signed-in user:</text>
+<text x="1432" y="1018" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">/notifications /account</text>
+<rect x="476" y="1130" width="764" height="160" rx="12" fill="#21182f" stroke="#c792ff" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="500" y="1160" fill="#c792ff" font-size="18" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">External AI APIs · outside GCP</text>
+<rect x="500" y="1178" width="350" height="94" rx="8" fill="#171d26" stroke="#c792ff" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="516" y="1205" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Hugging Face (optional)</text>
+<text x="516" y="1229" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">AITeamVN/Vietnamese_Embedding</text>
+<text x="516" y="1253" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">text → 1024-dimension vector</text>
+<rect x="874" y="1178" width="342" height="94" rx="8" fill="#171d26" stroke="#c792ff" stroke-width="1.6"/>
+<text x="890" y="1205" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">DeepSeek</text>
+<text x="890" y="1229" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">deepseek-flash</text>
+<text x="890" y="1253" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">generates the answer (JSON)</text>
+<polyline points="372,138 498,138" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="756,216 756,242" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="756,534 756,560" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="514,626 374,626" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<text x="436" y="618" fill="#a3adba" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">SQL</text>
+<text x="436" y="645" fill="#c792ff" font-size="12.5" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">+ vector search</text>
+<polyline points="514,674 374,674" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="662,907 680,907" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="830,907 848,907" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="924,926 924,972 436,972 436,845 374,845" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="206,890 206,922" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="40,972 28,972 28,500 38,500" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="1290,776 206,776 206,758" fill="none" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#m98a2b3)"/>
+<text x="1171" y="767" fill="#a3adba" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">signed URL GET/PUT</text>
+<polyline points="1290,122 1014,122" fill="none" stroke="#f39a5e" stroke-width="2" marker-end="url(#mf39a5e)"/>
+<polyline points="1012,190 1288,190" fill="none" stroke="#8ba4ff" stroke-width="2" marker-end="url(#m8ba4ff)"/>
+<text x="1171" y="111" fill="#a3adba" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">HTTPS · /api/v1</text>
+<text x="1171" y="141" fill="#a3adba" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">Authorization: Bearer</text>
+<text x="1171" y="163" fill="#c792ff" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">incl. POST /tutor/ask</text>
+<text x="1171" y="211" fill="#a3adba" font-size="12" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">JSON · lists: { data, meta }</text>
+<text x="1171" y="230" fill="#a3adba" font-size="12" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">{ error: { code } }</text>
+<polyline points="1516,264 1516,238" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="1405,562 1405,536" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="1405,702 1405,676" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#m98a2b3)"/>
+<polyline points="1638,562 1638,522" fill="none" stroke="#c792ff" stroke-width="2" marker-end="url(#mc792ff)"/>
+<polyline points="994,486 1054,486 1054,1176" fill="none" stroke="#c792ff" stroke-width="2" marker-end="url(#mc792ff)"/>
+<polyline points="994,506 1032,506 1032,1096 826,1096 826,1176" fill="none" stroke="#c792ff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mc792ff)"/>
+<text x="816" y="1087" fill="#c792ff" font-size="13" font-weight="400" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">embed question + chunks (optional)</text>
+<text x="1068" y="1087" fill="#c792ff" font-size="13" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">question + retrieved chunks → JSON answer</text>
+<text x="40" y="1160" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Legend</text>
+<rect x="40" y="1178" width="26" height="18" rx="4" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
+<text x="78" y="1192" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Added for the AI tutor</text>
+<polyline points="40,1218 66,1218" fill="none" stroke="#c792ff" stroke-width="2" marker-end="url(#mc792ff)"/>
+<text x="78" y="1223" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">AI tutor call</text>
+<polyline points="40,1248 66,1248" fill="none" stroke="#c792ff" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mc792ff)"/>
+<text x="78" y="1253" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Optional AI tutor call</text>
+<polyline points="40,1278 66,1278" fill="none" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#m98a2b3)"/>
+<text x="78" y="1283" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Direct file transfer (signed URL)</text>
+</svg>
