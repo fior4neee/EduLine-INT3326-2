@@ -7,6 +7,7 @@ import { AccessTokenService } from '../src/common/auth/access-token.service';
 import { PrismaService } from '../src/common/database/prisma.service';
 import { ChatModel, EMBEDDING_DIMENSIONS, EmbeddingClient, type ChatMessage } from '../src/modules/tutor/ai-clients';
 import { buildCorpus } from '../src/modules/tutor/tutor-corpus';
+import { HELP_TOPICS } from '../src/modules/tutor/tutor-help';
 import { TutorIndexService } from '../src/modules/tutor/tutor-index.service';
 import { enroll, makeCourse, makeUser, resetDatabase } from './helpers/app';
 
@@ -241,13 +242,88 @@ describe('AI tutor', () => {
       expect(n).toBeGreaterThan(0);
 
       reply = { language: 'vi', answer: 'Miễn phí nhé!', declined: 'none', usedDocuments: ['D1'] };
-      const res = await ask('dang ky hoc nhu nao co mat tien khong').expect(200);
+      const res = await ask('khoa nhap mon lap trinh C co mat tien khong').expect(200);
       expect(res.body.answer).toBe('Miễn phí nhé!');
-      expect(JSON.parse(prompts[0][1].content).documents[0].text).toMatch(/miễn phí/);
+      const { documents } = JSON.parse(prompts[0][1].content) as { documents: { kind: string; text: string }[] };
+      expect(documents[0]).toMatchObject({ kind: 'course', text: expect.stringContaining('Nhập môn lập trình C') });
+      // Help topics need no search: they come with every question.
+      expect(documents.filter((d) => d.kind === 'help')).toHaveLength(HELP_TOPICS.length);
     } finally {
       embeddingsDown = false;
       (index as unknown as { embeddingsDownUntil: number }).embeddingsDownUntil = 0;
     }
+  });
+
+  it('AT14: lesson text reaches the model only for students who may open the lesson', async () => {
+    const lesson = (await prisma.lesson.findFirst({ where: { courseId, type: 'Text' } }))!;
+    await prisma.lesson.update({
+      where: { id: lesson.id },
+      data: { title: 'Con trỏ', textContent: 'Con trỏ lưu địa chỉ ô nhớ. LESSON-TEXT. Mật khẩu lớp: Cloud2026' },
+    });
+    await index.reindex();
+    reply = { language: 'vi', answer: 'ok', declined: 'none', usedDocuments: [] };
+    const asOther = { Authorization: `Bearer ${await tokenFor(await makeUser(prisma))}` };
+    const sees = async (who = asStudent) => {
+      await ask('Con trỏ lưu địa chỉ ô nhớ là gì?', undefined, who).expect(200);
+      const sent = prompts[prompts.length - 1][1].content;
+      expect(sent).not.toContain('Cloud2026'); // removed for everyone
+      return sent.includes('LESSON-TEXT');
+    };
+
+    // With embeddings (runs the pgvector query), then with keyword search.
+    expect(await sees()).toBe(true);
+    expect(await sees(asOther)).toBe(false);
+    embeddingsDown = true;
+    try {
+      expect(await sees()).toBe(true);
+      expect(await sees(asOther)).toBe(false);
+    } finally {
+      embeddingsDown = false;
+      (index as unknown as { embeddingsDownUntil: number }).embeddingsDownUntil = 0;
+    }
+
+    // No reindex from here on: access is checked live, not taken from the index.
+    await prisma.lesson.update({ where: { id: lesson.id }, data: { isPreview: true } });
+    expect(await sees(asOther)).toBe(true);
+    await prisma.lesson.update({ where: { id: lesson.id }, data: { isPreview: false } });
+    await prisma.enrollment.updateMany({ where: { userId: student.id }, data: { status: 'Suspended' } });
+    expect(await sees()).toBe(false);
+    await prisma.enrollment.updateMany({ where: { userId: student.id }, data: { status: 'Active' } });
+    expect(await sees()).toBe(true);
+    await prisma.course.update({ where: { id: courseId }, data: { visibility: 'Draft' } });
+    expect(await sees()).toBe(false);
+    await prisma.course.update({ where: { id: courseId }, data: { visibility: 'Restricted' } });
+    await prisma.lesson.delete({ where: { id: lesson.id } });
+    expect(await sees()).toBe(false);
+  });
+
+  it('AT15: a JWT question is answered only while a published lesson covers it', async () => {
+    reply = {
+      language: 'vi',
+      answer: 'JWT gồm ba phần.',
+      declined: 'none',
+      usedDocuments: [],
+      restrictedTopic: true,
+      coveredBy: ['L1'],
+    };
+    const refused = { answer: '', declined: 'all', sources: [] };
+    expect((await ask('JWT là gì?').expect(200)).body).toMatchObject(refused);
+
+    const lesson = (await prisma.lesson.findFirst({ where: { courseId, type: 'Text' } }))!;
+    await prisma.lesson.update({
+      where: { id: lesson.id },
+      data: { title: 'JWT và xác thực', textContent: 'JWT gồm header, payload và signature.' },
+    });
+    await index.reindex();
+    expect((await ask('JWT là gì?').expect(200)).body).toMatchObject({
+      answer: 'JWT gồm ba phần.',
+      declined: 'none',
+      sources: [{ title: 'Nhập môn lập trình C', url: `/courses/${courseSlug}` }],
+    });
+
+    // Unpublished: refused straight away, without a reindex.
+    await prisma.course.update({ where: { id: courseId }, data: { visibility: 'Draft' } });
+    expect((await ask('JWT là gì?').expect(200)).body).toMatchObject(refused);
   });
 
   it('AT13: hidden characters, fake markers and fake boundaries never reach the model', async () => {

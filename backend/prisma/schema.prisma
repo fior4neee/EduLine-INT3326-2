@@ -592,15 +592,17 @@ model OutboxEvent {
 
 // ─── AI tutor ───────────────────────────────────────────────────────────────
 
-// Public catalog text the tutor may quote, one row per course / instructor /
-// help topic, with its embedding (AITeamVN/Vietnamese_Embedding, 1024 dims).
+// Text the tutor may quote, one row per course / instructor / part of a text
+// lesson, with its embedding (AITeamVN/Vietnamese_Embedding, 1024 dims). Help
+// topics are not stored here (tutor-help.ts).
 // Rebuilt by TutorIndexService from an allowlist of public fields only: no
 // emails, passwords, tokens or student data are ever written here.
 model TutorChunk {
   id          Int                         @id @default(autoincrement())
-  // "course:12", "instructor:<uuid>", "help:enroll". Stable across reindexes.
+  // "course:12", "instructor:<uuid>", "lesson:34:0" (lesson id, part).
+  // Stable across reindexes.
   sourceKey   String                      @unique @map("source_key")
-  // "course" | "instructor" | "help"
+  // "course" | "instructor" | "lesson". Lessons may be locked: check access first.
   kind        String
   courseId    Int?                        @map("course_id")
   title       String

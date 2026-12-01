@@ -1,9 +1,12 @@
 import type { PrismaClient } from '@prisma/client';
-import { sanitizeUntrusted } from './prompt-safety';
+import { redactSecrets, sanitizeUntrusted } from './prompt-safety';
 
 export interface CorpusDoc {
   sourceKey: string;
-  kind: 'course' | 'instructor' | 'help';
+  // A lesson may be locked: never give its text to the model without checking that
+  // the student may open it (tutor.service.ts).
+  // Help topics are not stored: tutor.service.ts adds them to every question.
+  kind: 'course' | 'instructor' | 'help' | 'lesson';
   courseId: number | null;
   title: string;
   content: string;
@@ -30,6 +33,27 @@ const LESSON_TYPE: Record<string, string> = {
   Assignment: 'bài tập',
 };
 
+// Longest piece of lesson text in one chunk.
+const LESSON_CHUNK = 2000;
+
+// Splits lesson text between lines, so chunks stay readable. Longer lines are cut.
+export function splitLesson(text: string): string[] {
+  const chunks: string[] = [];
+  let current = '';
+  for (const line of text.split('\n').flatMap((l) => l.match(/.{1,2000}/gu) ?? [''])) {
+    if (current.length + line.length > LESSON_CHUNK) {
+      chunks.push(current.trim());
+      current = '';
+    }
+    current += `${line}\n`;
+  }
+  chunks.push(current.trim());
+  return chunks.filter(Boolean);
+}
+
+// "lesson:12:0" → 12
+export const lessonIdOf = (sourceKey: string): number => Number(sourceKey.split(':')[1]);
+
 const vnDate = (d: Date) =>
   new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
 
@@ -46,41 +70,12 @@ function median(values: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-// Fixed help topics written by us, not by users.
-const HELP: Omit<CorpusDoc, 'courseId' | 'url'>[] = [
-  {
-    sourceKey: 'help:enroll',
-    kind: 'help',
-    title: 'Cách đăng ký khóa học',
-    content:
-      'Đăng ký khóa học trên EduLine hoàn toàn miễn phí, không mất tiền. Cần có tài khoản và đăng nhập. ' +
-      'Mở trang khóa học và bấm "Đăng ký". Khóa học Restricted cần mật khẩu khóa học do giảng viên cung cấp. ' +
-      'Một số khóa chỉ mở đăng ký trong một khoảng thời gian, và một số khóa yêu cầu hoàn thành khóa học tiên quyết trước.',
-  },
-  {
-    sourceKey: 'help:progress',
-    kind: 'help',
-    title: 'Tiến độ học và hoàn thành khóa học',
-    content:
-      'Bài video hoàn thành khi xem ít nhất 90%. Bài đọc và tài liệu hoàn thành khi bấm "Đánh dấu hoàn thành". ' +
-      'Bài kiểm tra hoàn thành khi làm đạt điểm yêu cầu. Bài tập hoàn thành khi nộp bài. ' +
-      'Khóa học hoàn thành khi mọi bài học đã hoàn thành; khi đó học viên có thể làm quiz tổng kết nếu khóa học có.',
-  },
-  {
-    sourceKey: 'help:quizzes',
-    kind: 'help',
-    title: 'Bài kiểm tra và bài tập',
-    content:
-      'Câu trả lời trong bài kiểm tra được lưu tự động. Bài có giới hạn thời gian sẽ tự nộp khi hết giờ. ' +
-      'Giảng viên có thể giới hạn số lượt làm. Bài tập có thể nộp dạng văn bản hoặc tệp; nộp muộn được đánh dấu "muộn" nếu giảng viên cho phép.',
-  },
-];
-
 // Builds the tutor's knowledge from an ALLOWLIST of public fields, read straight
 // from the database (never from files). Only Public and Restricted courses, and
-// only instructors teaching them. Never read here: emails, usernames, password
-// or course-password hashes, tokens, welcome messages, lesson content, quiz
-// answers, or anything about individual students.
+// only instructors teaching them. Text lessons are included, with credentials
+// removed. Never read here: emails, usernames, password or course-password
+// hashes, sessions, tokens, welcome messages, quiz questions and answers,
+// assignments, uploaded files, or anything about individual students.
 export async function buildCorpus(prisma: PrismaClient): Promise<CorpusDoc[]> {
   const courses = await prisma.course.findMany({
     where: { visibility: { in: ['Public', 'Restricted'] } },
@@ -102,7 +97,7 @@ export async function buildCorpus(prisma: PrismaClient): Promise<CorpusDoc[]> {
         orderBy: { sortOrder: 'asc' },
         select: {
           title: true,
-          lessons: { orderBy: { sortOrder: 'asc' }, select: { title: true, type: true, estimatedDurationMinutes: true } },
+          lessons: { orderBy: { sortOrder: 'asc' }, select: { id: true, title: true, type: true, estimatedDurationMinutes: true, textContent: true } },
         },
       },
       finalQuiz: { select: { id: true } },
@@ -181,6 +176,22 @@ export async function buildCorpus(prisma: PrismaClient): Promise<CorpusDoc[]> {
         .slice(0, 4000),
     });
 
+    for (const l of lessons) {
+      if (l.type !== 'Text' || !l.textContent) continue;
+      // After this line come the source credits (links), not lesson content.
+      const body = l.textContent.replace(/\r\n/g, '\n').split('\n———\n')[0];
+      for (const [i, content] of splitLesson(redactSecrets(sanitizeUntrusted(body, 50_000))).entries()) {
+        docs.push({
+          sourceKey: `lesson:${l.id}:${i}`,
+          kind: 'lesson',
+          courseId: c.id,
+          title: redactSecrets(`Bài học "${sanitizeUntrusted(l.title, 150)}" (khóa ${title})`),
+          url: `/courses/${c.slug}`,
+          content,
+        });
+      }
+    }
+
     for (const { instructor } of c.instructors) {
       const entry = taught.get(instructor.id) ?? { person: instructor, titles: [] };
       entry.titles.push(title);
@@ -205,6 +216,5 @@ export async function buildCorpus(prisma: PrismaClient): Promise<CorpusDoc[]> {
     });
   }
 
-  for (const h of HELP) docs.push({ ...h, courseId: null, url: null });
   return docs;
 }

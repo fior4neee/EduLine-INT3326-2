@@ -20,6 +20,8 @@ export abstract class EmbeddingClient {
 export abstract class ChatModel {
   abstract readonly configured: boolean;
   // The model's reply, which the caller expects to be a JSON object.
+  // Throws if the service cannot be reached or refuses the request. A reply that
+  // arrives empty or cut off is returned as '', so the caller can ask again.
   abstract completeJson(messages: ChatMessage[], maxTokens: number): Promise<string>;
 }
 
@@ -131,9 +133,12 @@ export class DeepSeekChatModel extends ChatModel {
       this.logger.warn(`Chat request failed: HTTP ${res.status}`);
       throw unavailable();
     }
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const content = body.choices?.[0]?.message?.content;
-    if (typeof content !== 'string' || content === '') throw unavailable();
-    return content;
+    try {
+      const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      return body.choices?.[0]?.message?.content ?? '';
+    } catch {
+      this.logger.warn('Chat reply was cut off or not JSON');
+      return '';
+    }
   }
 }

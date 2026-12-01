@@ -42,4 +42,7 @@ Thumbs.db
 # Local file storage (backend STORAGE_DRIVER=local)
 backend/uploads/
 
+# Tutor benchmark results (npm run bench:tutor)
+backend/eval-results/
+
 /infrastructure/docs/evidence/

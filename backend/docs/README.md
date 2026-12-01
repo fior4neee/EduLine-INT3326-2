@@ -13,6 +13,7 @@ Architecture, decisions, and review material. Code-level API shapes live in [`ba
 | [security-checklist.md](security-checklist.md) | Coding rules for every PR, and the week 8 review | 3–8 | M1 |
 | [capacity-and-load-test.md](capacity-and-load-test.md) | DB connections vs Cloud Run instances, k6 scenarios, GCP credit plan | 9 | M1, M5 |
 | [ai-tutor.md](ai-tutor.md) | AI tutor: DeepSeek + Vietnamese embeddings over the public catalog, security layers, eval | 8 | M2 |
+| [tutor-benchmark.md](tutor-benchmark.md) | AI tutor benchmark: what it measures, how to run it, how to add questions, results | 8 | M2 |
 | [cloud-data-plan.md](cloud-data-plan.md) | How local data gets to Cloud SQL, files to Cloud Storage, and who runs the shared demo environment | 5–7 | M1, M6 |
 
 ## Diagrams

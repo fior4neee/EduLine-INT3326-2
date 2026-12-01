@@ -22,7 +22,9 @@
     "eval:scoring": "ts-node --transpile-only scripts/eval/scoring-vmlu.ts",
     "eval:progress": "ts-node --transpile-only scripts/eval/progress-replay.ts",
     "eval:analytics": "ts-node --transpile-only scripts/eval/analytics-crosscheck.ts",
-    "eval:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-eval.ts"
+    "eval:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-eval.ts",
+    "bench:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-bench.ts",
+    "bench:tutor:offline": "ts-node --transpile-only scripts/eval/tutor-bench.ts --offline"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"

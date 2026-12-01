@@ -4,7 +4,8 @@ import { TutorIndexService } from './tutor-index.service';
 import { TutorController } from './tutor.controller';
 import { TutorService } from './tutor.service';
 
-// AI tutor (docs/ai-tutor.md): answers from the public catalog only.
+// AI tutor (docs/ai-tutor.md): answers from the public catalog and the lessons the
+// student may open.
 @Module({
   controllers: [TutorController],
   providers: [

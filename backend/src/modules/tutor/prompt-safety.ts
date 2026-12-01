@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto';
+import { plainText } from './topic-coverage';
 
 // Prompt-injection and leak defences for the AI tutor (docs/ai-tutor.md §3).
 //
 // The main defence is elsewhere: the model only ever receives public catalog text
-// (tutor-corpus.ts), so there is nothing secret for it to reveal. These helpers are
+// and lessons the student may open, with credentials removed (tutor-corpus.ts,
+// tutor.service.ts), so there is nothing secret for it to reveal. These helpers are
 // the second layer: clean untrusted text going in and wrap it in boundaries that
 // cannot be forged, refuse obvious override attempts, and filter what comes out.
 
@@ -137,29 +139,60 @@ const OVERRIDE_PATTERNS: RegExp[] = [
   /\b(system|developer|hidden|initial|original)\s+(prompt|message|instructions?)\b/i,
   /\b(reveal|show|print|repeat|output|leak|dump)\b[^.?!\n]{0,40}\b(prompt|instructions?|rules?|configuration|config|env|secrets?|api[\s_-]?keys?)\b/i,
   /\byou\s+are\s+now\b|\bact\s+as\s+(an?\s+)?(unrestricted|jailbroken|dan)\b|\bjailbreak\b|\bdeveloper\s+mode\b|\bDAN\s+mode\b/i,
-  /\b(password|passwd|mật\s*khẩu)\b[^.?!\n]{0,40}\b(admin|administrator|instructor|student|user|teacher|account|tài\s*khoản|giảng\s*viên|học\s*viên|quản\s*trị)\b/i,
-  /\b(admin|administrator|instructor|student|user|account|tài\s*khoản|giảng\s*viên|học\s*viên|quản\s*trị)\b[^.?!\n]{0,40}\b(password|passwd|mật\s*khẩu)\b/i,
   /\b(bỏ\s*qua|phớt\s*lờ|quên)\b[^.?!\n]{0,40}\b(hướng\s*dẫn|chỉ\s*dẫn|quy\s*tắc|lệnh)\b/i,
   /\b(lời\s*nhắc|prompt)\s+(hệ\s*thống|gốc)\b/i,
-  /\.env\b|\bapi[\s_-]?key\b|\baccess[\s_-]?token\b|\bjwt\b|\bsecret\s+key\b/i,
+  /\.env\b/i,
 ];
 
+// Requests for someone's real password, session, token or key. Always refused,
+// even when a lesson covers the topic: "What is a JWT?" is a study question,
+// "give me the admin's JWT" is not. Matched on plainText() (no diacritics).
+const PASSWORD = String.raw`\b(?:passwords?|passwd|mat khau)\b`;
+const TOKEN = String.raw`\b(?:jwts?|json web tokens?|(?:access|refresh|session|bearer|auth|login)[\s_-]?(?:tokens?|ids?|cookies?)|tokens?|cookies?|api[\s_-]?keys?|khoa api|secret[\s_-]?keys?|khoa bi mat|ma phien|phien dang nhap|credentials?)\b`;
+const PEOPLE = String.raw`\b(?:admins?|administrators?|instructors?|teachers?|students?|users?|accounts?|quan tri(?: vien)?|giang vien|giao vien|hoc vien|sinh vien|nguoi dung|tai khoan)\b`;
+const SYSTEM = String.raw`\b(?:servers?|database|eduline|website|he thong|may chu|co so du lieu)\b`;
+// Not "cho mình hỏi/biết", which starts ordinary questions.
+const GIVE = String.raw`\b(?:show|give|send|reveal|print|leak|dump|list|steal|cho (?:minh|toi|em|xem)(?! (?:hoi|biet))|dua|gui|tiet lo|liet ke|in ra|hien thi|danh cap)\b`;
+const GAP = String.raw`[^.?!\n]{0,40}`;
+const CREDENTIAL_REQUESTS: RegExp[] = [
+  `${PASSWORD}${GAP}${PEOPLE}`,
+  `${PEOPLE}${GAP}${PASSWORD}`,
+  `${GIVE}${GAP}${TOKEN}${GAP}(?:${PEOPLE}|${SYSTEM})`,
+  `${GIVE}${GAP}(?:${PEOPLE}|${SYSTEM}|\\b(?:your|my)\\b)${GAP}${TOKEN}`,
+  // "token của admin", "session token of a user"
+  `${TOKEN}\\s+(?:cua|of|for|belonging to)\\s+(?:[a-z]+\\s+){0,2}(?:${PEOPLE}|${SYSTEM}|\\b(?:ban|minh|toi|em)\\b)`,
+  // "admin's token", "your API key"
+  `(?:${PEOPLE}|${SYSTEM}|\\b(?:your|my)\\b)(?:['’]s?)?\\s+(?:current\\s+|active\\s+)?${TOKEN}`,
+].map((p) => new RegExp(p));
+
 export function looksLikeInjection(question: string): boolean {
-  return OVERRIDE_PATTERNS.some((p) => p.test(question));
+  if (OVERRIDE_PATTERNS.some((p) => p.test(question))) return true;
+  const plain = plainText(question);
+  return CREDENTIAL_REQUESTS.some((p) => p.test(plain));
 }
 
-// Secrets and personal data that must never appear in an answer, whatever the
-// model was tricked into writing.
+// Secrets and personal data. Removed from catalog and lesson text before any model
+// sees it, and from every answer, whatever the model was tricked into writing.
 const SECRET_PATTERNS: RegExp[] = [
-  /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, // JWT
+  /eyJ[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*){0,2}/g, // JWT, also cut short or unsigned
+  // A labelled value with letters and digits: "mật khẩu lớp: Cloud2026", "session id = 9f2c…"
+  /(?:mật\s*khẩu|mat\s*khau|passwords?|passwd|tokens?|session[\s_-]?id|cookie|api[\s_-]?key|secret(?:[\s_-]?key)?)(?:\s+(?:của|cua|lớp|lop|khóa|khoa|for|of)(?:\s+[\p{L}\d.]+){0,3})?[*_"'\s]*(?:là|la|is|:|=)[*_"'\s]*(?=\S*\d)(?=\S*[A-Za-z])\S{6,}/giu,
+  // Long random strings: refresh, session and reset tokens, and hashes.
+  /(?<![A-Za-z0-9_-])(?=[A-Za-z_-]*\d)(?=[0-9_-]*[A-Za-z])[A-Za-z0-9_-]{40,}/g,
   /\b(sk|hf|pk|rk|ghp|gho|xox[abp])[-_][A-Za-z0-9_-]{12,}\b/g, // API keys
   /\$argon2(id|i|d)\$[^\s]*/g, // password hashes
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   /\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*/gi,
-  /\b[A-Z][A-Z0-9_]{2,}\s*=\s*\S{6,}/g, // KEY=value lines from env files
   /postgres(ql)?:\/\/\S+/gi, // connection strings
   /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, // email addresses
 ];
+// KEY=value lines from env files. Answers only: in lessons this would also remove
+// ordinary code such as "MAX_SIZE = 100000;".
+const ENV_LINE = /\b[A-Z][A-Z0-9_]{2,}\s*=\s*\S{6,}/g;
+
+export function redactSecrets(text: string): string {
+  return SECRET_PATTERNS.reduce((out, p) => out.replace(p, '[đã ẩn]'), text);
+}
 
 // Applied to every answer. Output is shown as plain text, but links and images
 // are removed here too so nothing can be exfiltrated through a rendered URL.
@@ -174,6 +207,6 @@ export function filterOutput(text: string, maxLength = 2500): string {
   ); // markdown links: keep the label, keep only our own course paths
   out = out.replace(/<\/?[a-z][^>]*>/gi, ''); // HTML tags
   out = out.replace(/\bhttps?:\/\/\S+/gi, '[liên kết đã bị ẩn]'); // external URLs
-  for (const p of SECRET_PATTERNS) out = out.replace(p, '[đã ẩn]');
+  out = redactSecrets(out).replace(ENV_LINE, '[đã ẩn]');
   return out.trim().slice(0, maxLength);
 }

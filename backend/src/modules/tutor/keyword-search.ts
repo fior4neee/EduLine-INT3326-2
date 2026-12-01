@@ -1,6 +1,6 @@
 // Keyword retrieval, used when the embedding service is unavailable (no token,
-// no credits, outage). The tutor's corpus is small (one chunk per course,
-// instructor and help topic), so ranking it in memory is cheap.
+// no credits, outage). The tutor's corpus is small (one chunk per course and
+// instructor, a few per text lesson), so ranking it in memory is cheap.
 
 // Words that say nothing about the topic (Vietnamese without diacritics, English).
 const STOPWORDS = new Set(

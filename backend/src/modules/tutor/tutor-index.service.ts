@@ -16,6 +16,8 @@ export interface RetrievedChunk {
   score: number;
 }
 
+export type StoredChunk = Omit<RetrievedChunk, 'score'>;
+
 const BATCH = 16;
 // Chunks less similar than this are left out (they only add noise and tokens).
 const MIN_SIMILARITY = 0.3;
@@ -61,15 +63,29 @@ export class TutorIndexService implements OnApplicationBootstrap, OnModuleDestro
 
   // The chunks most relevant to a question: by meaning when the embedding service
   // works, otherwise by keywords. The tutor keeps working without embeddings.
-  async retrieve(question: string, limit: number): Promise<RetrievedChunk[]> {
+  //   catalog    courses and instructors: public, safe to give to the model
+  //   lessons    may be locked: check access before using the text
+  //   allLessons every lesson chunk, to see which topics the lessons cover
+  async retrieve(
+    question: string,
+    limit: number,
+    lessonLimit: number,
+  ): Promise<{ catalog: RetrievedChunk[]; lessons: RetrievedChunk[]; allLessons: StoredChunk[] }> {
     const [vector] = (await this.tryEmbed([question])) ?? [];
-    if (vector) {
-      const found = (await this.search(vector, limit)).filter((c) => c.score >= MIN_SIMILARITY);
-      if (found.length) return found;
-    }
-    const all = await this.prisma.$queryRaw<Omit<RetrievedChunk, 'score'>[]>`
+    const all = await this.prisma.$queryRaw<StoredChunk[]>`
       SELECT source_key AS "sourceKey", kind, course_id AS "courseId", title, content FROM tutor_chunks`;
-    return rankByKeywords(question, all, limit);
+    const rank = async (kinds: CorpusDoc['kind'][], max: number): Promise<RetrievedChunk[]> => {
+      if (vector) {
+        const found = (await this.search(vector, kinds, max)).filter((c) => c.score >= MIN_SIMILARITY);
+        if (found.length) return found;
+      }
+      return rankByKeywords(question, all.filter((c) => kinds.includes(c.kind)), max);
+    };
+    return {
+      catalog: await rank(['course', 'instructor'], limit),
+      lessons: await rank(['lesson'], lessonLimit),
+      allLessons: all.filter((c) => c.kind === 'lesson'),
+    };
   }
 
   // Vectors, or null when embeddings are off or failing. After a failure (outage,
@@ -131,13 +147,13 @@ export class TutorIndexService implements OnApplicationBootstrap, OnModuleDestro
     return { total: docs.length, embedded, removed };
   }
 
-  // Nearest chunks by cosine similarity.
-  private search(vector: number[], limit: number): Promise<RetrievedChunk[]> {
+  // Nearest chunks of the given kinds by cosine similarity.
+  private search(vector: number[], kinds: CorpusDoc['kind'][], limit: number): Promise<RetrievedChunk[]> {
     return this.prisma.$queryRaw<RetrievedChunk[]>`
       SELECT source_key AS "sourceKey", kind, course_id AS "courseId", title, content,
              1 - (embedding <=> ${toVector(vector)}::vector) AS score
       FROM tutor_chunks
-      WHERE embedding IS NOT NULL
+      WHERE embedding IS NOT NULL AND kind = ANY(${kinds}::text[])
       ORDER BY embedding <=> ${toVector(vector)}::vector
       LIMIT ${limit}`;
   }
