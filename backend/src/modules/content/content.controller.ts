@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -11,6 +11,10 @@ import {
   CreateModuleDto,
   LessonUploadCompleteDto,
   LessonUploadUrlDto,
+  ReorderLessonsDto,
+  ReorderModulesDto,
+  UpdateLessonDto,
+  UpdateModuleDto,
 } from './dto/content.dto';
 import { LessonMediaService } from './lesson-media.service';
 
@@ -32,7 +36,7 @@ export class ContentController {
     return this.content.getLesson(user, id);
   }
 
-  @Roles('Admin')
+  @Roles('Instructor', 'Admin')
   @Post('courses/:id/modules')
   createModule(
     @CurrentUser() user: AuthUser,
@@ -40,6 +44,27 @@ export class ContentController {
     @Body() dto: CreateModuleDto,
   ) {
     return this.content.createModule(user, courseId, dto);
+  }
+
+  @Roles('Instructor', 'Admin')
+  @Patch('modules/:id')
+  updateModule(
+    @CurrentUser() user: AuthUser,
+    @IdParam('id', 'module') id: number,
+    @Body() dto: UpdateModuleDto,
+  ) {
+    return this.content.updateModule(user, id, dto.title);
+  }
+
+  // Body: every module of the course, in the new order. Returns them in order.
+  @Roles('Instructor', 'Admin')
+  @Patch('courses/:id/modules/reorder')
+  reorderModules(
+    @CurrentUser() user: AuthUser,
+    @IdParam('id', 'course') courseId: number,
+    @Body() dto: ReorderModulesDto,
+  ) {
+    return this.content.reorderModules(user, courseId, dto.orderedIds);
   }
 
   @Roles('Instructor', 'Admin')
@@ -57,6 +82,28 @@ export class ContentController {
     @Body() dto: CreateLessonDto,
   ) {
     return this.content.createLesson(user, moduleId, dto);
+  }
+
+  // Body: every lesson of the module, in the new order. Returns them in order.
+  @Roles('Instructor', 'Admin')
+  @Patch('modules/:id/lessons/reorder')
+  reorderLessons(
+    @CurrentUser() user: AuthUser,
+    @IdParam('id', 'module') moduleId: number,
+    @Body() dto: ReorderLessonsDto,
+  ) {
+    return this.content.reorderLessons(user, moduleId, dto.orderedIds);
+  }
+
+  // Title, text, duration, preview, or move to another module of the course.
+  @Roles('Instructor', 'Admin')
+  @Patch('lessons/:id')
+  updateLesson(
+    @CurrentUser() user: AuthUser,
+    @IdParam('id', 'lesson') id: number,
+    @Body() dto: UpdateLessonDto,
+  ) {
+    return this.content.updateLesson(user, id, dto);
   }
 
   @Roles('Instructor', 'Admin')

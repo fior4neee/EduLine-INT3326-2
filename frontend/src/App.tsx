@@ -6,6 +6,7 @@ import HeroSection from "./components/heroSection";
 import FeaturedCourses from "./components/featuredCourse";
 import LoginPage from "./pages/loginPage";
 import RegisterPage from "./pages/registerPage";
+import { ForgotPasswordPage, ResetPasswordPage } from "./pages/passwordResetPages";
 import AccountPage from "./pages/accountPage";
 import AdminUsersPage from "./pages/adminUsersPage";
 import AdminCoursesPage from "./pages/adminCoursesPage";
@@ -137,6 +138,8 @@ export default function App() {
         {/* Authentication pages without Navbar */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Routes>
     </BrowserRouter>
   );

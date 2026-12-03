@@ -22,7 +22,15 @@ const payloads = {
     authorId: userId, studentId: userId,
   },
   COURSE_COMPLETED: { enrollmentId: 'enr_1', courseId: 'crs_2', userId },
-} satisfies { [Type in Exclude<EventType, 'EMAIL_REQUESTED'>]: EventPayloads[Type] };
+  EMAIL_REQUESTED: {
+    to: 'student@example.com', template: 'password-reset',
+    data: { firstName: 'An', resetUrl: 'https://eduline.example/reset-password?token=x', expiresAt: occurredAt },
+  },
+  QUIZ_SUBMITTED: {
+    attemptId: 'att_7', quizId: 'qz_6', courseId: 'crs_2', userId,
+    score: 70, maxScore: 100, passed: false, isFinalQuiz: false,
+  },
+} satisfies { [Type in EventType]: EventPayloads[Type] };
 
 function wrap(event: unknown) {
   return { message: { messageId: 'pubsub-message-1', data: Buffer.from(JSON.stringify(event)).toString('base64') } };
@@ -123,9 +131,20 @@ test('accepts zero-point assignments allowed by the existing assignment DTO', ()
   assert.deepEqual(parsePushMessage(wrap(envelope('ASSIGNMENT_GRADED', data))).event.data, data);
 });
 
-test('never accepts EMAIL_REQUESTED, unknown types or inherited object keys', () => {
-  for (const type of ['EMAIL_REQUESTED', 'FUTURE_EVENT', 'toString', '__proto__']) {
+test('never accepts unknown types or inherited object keys', () => {
+  for (const type of ['FUTURE_EVENT', 'toString', '__proto__']) {
     rejects(wrap(envelope(type, { secret: 'password-reset-token' })), 'UNSUPPORTED_EVENT');
+  }
+});
+
+test('EMAIL_REQUESTED needs a valid address, a known template and string data', () => {
+  const good = payloads.EMAIL_REQUESTED;
+  for (const bad of [
+    { ...good, to: 'not-an-email' },
+    { ...good, template: 'newsletter' },
+    { ...good, data: { resetUrl: 42 } },
+  ]) {
+    rejects(wrap(envelope('EMAIL_REQUESTED', bad)));
   }
 });
 

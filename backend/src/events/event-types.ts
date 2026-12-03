@@ -51,6 +51,18 @@ export interface EventPayloads {
     authorId: string;
     studentId: string;
   };
+  // A quiz attempt was scored: lesson quizzes on submit or when an expired
+  // attempt is closed, final quizzes on submit. Once per attempt.
+  QUIZ_SUBMITTED: {
+    attemptId: string;
+    quizId: string;
+    courseId: string;
+    userId: string;
+    score: number;
+    maxScore: number;
+    passed: boolean;
+    isFinalQuiz: boolean;
+  };
   // An enrollment became Completed (all lessons done, or lessons deleted).
   COURSE_COMPLETED: {
     enrollmentId: string;

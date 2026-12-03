@@ -1,0 +1,120 @@
+# CI (root README §14 week 2: "git push → CI lint + test + build").
+# Runs on every push and pull request. A failing RBAC test (backend/test/rbac.int-spec.ts)
+# blocks the merge, as docs/rbac-matrix.md asks. No cloud credentials are used here:
+# deploying stays a manual step (infrastructure/scripts/cloud-deploy.sh).
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Test-only values. Never real secrets.
+  TEST_DATABASE_URL: postgresql://eduline:eduline_ci@localhost:5432/eduline_test?schema=public
+  JWT_ACCESS_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+
+jobs:
+  backend:
+    name: Backend (build, unit, integration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: eduline
+          POSTGRES_PASSWORD: eduline_ci
+          POSTGRES_DB: eduline_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eduline -d eduline_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm run build
+      - name: Unit tests (includes the AI tutor answer key and safety tests)
+        run: npm test
+      - name: Migrate the test database
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+      - name: Integration tests (RBAC T01–T31, quizzes, cache, tutor, …)
+        run: npm run test:int
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+      - name: AI tutor benchmark, offline part (no model calls)
+        run: npm run bench:tutor:offline
+      - name: Dependency audit (critical; the known high Prisma CLI advisory is documented in docs/security-checklist.md §C)
+        run: npm audit --omit=dev --audit-level=critical
+
+  worker:
+    name: Worker (unit, integration)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: eduline
+          POSTGRES_PASSWORD: eduline_ci
+          POSTGRES_DB: eduline_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eduline -d eduline_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Integration test
+        run: npm run db:test:migrate && npm run test:int
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+
+  frontend:
+    name: Frontend (lint, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_API_BASE_URL: http://localhost:8000/api/v1
+      - run: npm audit --omit=dev --audit-level=high

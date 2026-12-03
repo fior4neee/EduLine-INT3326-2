@@ -4,6 +4,7 @@ import type { AuthUser } from '../../common/auth/auth-user';
 import { PrismaService, Tx } from '../../common/database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
 import { paginated, Paginated, skipTake } from '../../common/pagination/pagination';
+import { CacheService } from '../../common/cache/cache.service';
 import { OutboxService } from '../../events/outbox.service';
 import { AdminUsersQueryDto } from './dto/admin-users.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -17,6 +18,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly outbox: OutboxService,
+    private readonly cache: CacheService,
   ) {}
 
   findById(id: string): Promise<User | null> {
@@ -52,11 +54,14 @@ export class UsersService {
     await tx.user.update({ where: { id: userId }, data: { passwordHash } });
   }
 
-  updateProfile(userId: string, dto: UpdateProfileDto): Promise<User> {
-    return this.prisma.user.update({
+  async updateProfile(userId: string, dto: UpdateProfileDto): Promise<User> {
+    const user = await this.prisma.user.update({
       where: { id: userId },
       data: { firstName: dto.firstName, lastName: dto.lastName, description: dto.description },
     });
+    // An instructor's name appears on cached course pages.
+    if (user.accountType !== 'Student') await this.cache.invalidateCatalog();
+    return user;
   }
 
   // A Student asks to become an Instructor (again, if an earlier request was rejected).

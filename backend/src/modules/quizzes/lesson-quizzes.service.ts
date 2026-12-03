@@ -4,6 +4,8 @@ import type { AuthUser } from '../../common/auth/auth-user';
 import { PrismaService, Tx } from '../../common/database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
 import { parsePublicId, toPublicId } from '../../common/ids/public-id';
+import { CacheService } from '../../common/cache/cache.service';
+import { OutboxService } from '../../events/outbox.service';
 import { AccessPolicyService } from '../access/access-policy.service';
 import { ProgressService } from '../progress/progress.service';
 import { ScoringService } from '../scoring/scoring.service';
@@ -27,6 +29,13 @@ type AttemptRow = Prisma.QuizAttemptGetPayload<{ include: { answers: true } }>;
 const fail = (status: HttpStatus, code: string, message: string) => new AppException(status, code, message);
 const quizNotFound = () => fail(HttpStatus.NOT_FOUND, 'QUIZ_NOT_FOUND', 'Quiz not found.');
 const attemptNotFound = () => fail(HttpStatus.NOT_FOUND, 'ATTEMPT_NOT_FOUND', 'Quiz attempt not found.');
+const attemptClosed = () =>
+  fail(HttpStatus.CONFLICT, 'ATTEMPT_CLOSED', 'This attempt is already submitted or past its time limit.');
+// The quiz, its questions and its course's visibility, cached between requests
+// (week 9: a quiz peak reads them on every save). Safe because questions cannot
+// change once an attempt exists, and every edit to the quiz, its lesson or its
+// course clears the cache (CacheService.invalidateCatalog).
+const QUIZ_CACHE_SECONDS = 300;
 const notAllowed = () =>
   fail(HttpStatus.FORBIDDEN, 'QUIZ_NOT_ALLOWED', 'Only a student with an active enrollment can take this quiz.');
 
@@ -43,6 +52,8 @@ export class LessonQuizzesService {
     private readonly access: AccessPolicyService,
     private readonly scoring: ScoringService,
     private readonly progress: ProgressService,
+    private readonly outbox: OutboxService,
+    private readonly cache: CacheService,
   ) {}
 
   // Students: the quiz summary and their own attempts. Course staff: the full quiz
@@ -113,26 +124,40 @@ export class LessonQuizzesService {
   }
 
   // Save some or all answers. Only the caller's open attempt, before the deadline.
+  // Each answer is one UPDATE that applies only while the attempt is open, so a
+  // submit or the deadline in between cannot be missed (no check-then-write).
   async saveAnswers(user: AuthUser, attemptId: number, answers: AnswerInput[]) {
     const { attempt, quiz } = await this.ownAttempt(user, attemptId);
     if (!(await this.access.canParticipate(user, quiz.course))) throw notAllowed();
     const updates = this.parseAnswers(quiz, answers);
-    await this.prisma.$transaction(async (tx) => {
-      // Re-checked inside the transaction: a submit may have closed it meanwhile.
-      const open = await tx.quizAttempt.findFirst({
-        where: {
-          id: attemptId,
-          status: 'InProgress',
-          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(Date.now() - GRACE_MS) } }],
-        },
-        select: { id: true },
-      });
-      if (!open) throw fail(HttpStatus.CONFLICT, 'ATTEMPT_CLOSED', 'This attempt is already submitted or past its time limit.');
-      for (const [questionId, selectedOptionIndex] of updates) {
-        await tx.attemptAnswer.updateMany({ where: { attemptId, questionId }, data: { selectedOptionIndex } });
-      }
-    });
-    return this.attemptView(await this.loadAttempt(attempt.id), quiz);
+    const deadline = new Date(Date.now() - GRACE_MS);
+    if (attempt.status !== 'InProgress' || (attempt.expiresAt !== null && attempt.expiresAt <= deadline)) {
+      throw attemptClosed();
+    }
+
+    const open: Prisma.QuizAttemptWhereInput = {
+      status: 'InProgress',
+      OR: [{ expiresAt: null }, { expiresAt: { gt: deadline } }],
+    };
+    const writes = [...updates].map(([questionId, selectedOptionIndex]) =>
+      this.prisma.attemptAnswer.updateMany({
+        where: { attemptId, questionId, attempt: open },
+        data: { selectedOptionIndex },
+      }),
+    );
+    // The usual autosave sends one answer: one statement, no transaction.
+    const results = writes.length === 1 ? [await writes[0]] : await this.prisma.$transaction(writes);
+    // Every question has an answer row from the start, so 0 rows means it closed meanwhile.
+    if (results.some((r) => r.count === 0)) throw attemptClosed();
+
+    // The response is built from what was just written instead of reading it back.
+    const saved = {
+      ...attempt,
+      answers: attempt.answers.map((a) =>
+        updates.has(a.questionId) ? { ...a, selectedOptionIndex: updates.get(a.questionId)! } : a,
+      ),
+    };
+    return this.attemptView(saved, quiz);
   }
 
   // Optionally save final answers, then submit. A second submit returns the same
@@ -178,13 +203,27 @@ export class LessonQuizzesService {
 
     const attempt = await tx.quizAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { answers: true } });
     const scored = this.scoring.score(quiz.questions, attempt.answers);
-    for (const row of scored.perAnswer) {
-      await tx.attemptAnswer.update({ where: { id: row.id }, data: { pointsAwarded: row.points } });
+    // One UPDATE per distinct points value (usually 0 and the question's points),
+    // not one per answer: fewer round trips at the quiz peak (week 9).
+    const idsByPoints = new Map<number, number[]>();
+    for (const row of scored.perAnswer) idsByPoints.set(row.points, [...(idsByPoints.get(row.points) ?? []), row.id]);
+    for (const [pointsAwarded, ids] of idsByPoints) {
+      await tx.attemptAnswer.updateMany({ where: { id: { in: ids } }, data: { pointsAwarded } });
     }
     const passed = this.scoring.isPassed(scored.score, scored.maxScore, quiz.passingScorePercentage);
     await tx.quizAttempt.update({
       where: { id: attemptId },
       data: { score: scored.score, maxScore: scored.maxScore, passed },
+    });
+    await this.outbox.add(tx, 'QUIZ_SUBMITTED', {
+      attemptId: toPublicId('attempt', attemptId),
+      quizId: toPublicId('quiz', quiz.id),
+      courseId: toPublicId('course', quiz.courseId),
+      userId: attempt.userId,
+      score: scored.score,
+      maxScore: scored.maxScore,
+      passed,
+      isFinalQuiz: false,
     });
     if (passed && quiz.lessonId !== null) {
       await this.progress.markLessonCompleted(
@@ -205,7 +244,9 @@ export class LessonQuizzesService {
   }
 
   private async findLessonQuiz(quizId: number): Promise<LessonQuiz> {
-    const quiz = await this.prisma.quiz.findUnique({ where: { id: quizId }, include: quizInclude });
+    const quiz = await this.cache.wrap(`lesson-quiz:${quizId}`, QUIZ_CACHE_SECONDS, () =>
+      this.prisma.quiz.findUnique({ where: { id: quizId }, include: quizInclude }),
+    );
     if (!quiz || quiz.lessonId === null || !quiz.lesson) throw quizNotFound();
     return quiz;
   }

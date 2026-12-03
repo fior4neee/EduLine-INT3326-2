@@ -14,13 +14,16 @@ import { AccessPolicyService } from '../access/access-policy.service';
 import { CoursesService } from '../courses/courses.service';
 import { slugify } from '../courses/slug';
 import { ProgressService } from '../progress/progress.service';
-import { CreateLessonDto, CreateModuleDto } from './dto/content.dto';
+import { CacheService } from '../../common/cache/cache.service';
+import { parsePublicId } from '../../common/ids/public-id';
+import { CreateLessonDto, CreateModuleDto, UpdateLessonDto } from './dto/content.dto';
 
 const lessonNotFound = () =>
   new AppException(HttpStatus.NOT_FOUND, 'LESSON_NOT_FOUND', 'Lesson not found.');
 
-// Owns modules and lessons: create, delete and view. Lesson files are uploaded
-// through LessonMediaService. Editing and reordering are not built yet.
+// Owns modules and lessons: create, edit, reorder, delete and view. Lesson files
+// are uploaded through LessonMediaService. Every change clears the cached course
+// pages (CacheService), because they show the outline.
 @Injectable()
 export class ContentService {
   constructor(
@@ -30,6 +33,7 @@ export class ContentService {
     private readonly progress: ProgressService,
     private readonly storage: StorageService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly cache: CacheService,
   ) {}
 
   // Lesson viewer. 404 when the caller may not know the course exists, 403 when
@@ -118,6 +122,7 @@ export class ContentService {
     const m = await this.prisma.module.create({
       data: { courseId, title: dto.title, sortOrder: (last?.sortOrder ?? 0) + 1 },
     });
+    await this.cache.invalidateCatalog();
     return toModuleResponse(m);
   }
 
@@ -128,6 +133,7 @@ export class ContentService {
       await tx.module.delete({ where: { id: moduleId } });
       await this.progress.recheckCourseCompletion(m.courseId, tx);
     });
+    await this.cache.invalidateCatalog();
   }
 
   async createLesson(user: AuthUser, moduleId: number, dto: CreateLessonDto) {
@@ -160,17 +166,8 @@ export class ContentService {
         isPreview: dto.isPreview ?? false,
       },
     });
-    return {
-      id: toPublicId('lesson', lesson.id),
-      moduleId: toPublicId('module', lesson.moduleId),
-      courseId: toPublicId('course', lesson.courseId),
-      title: lesson.title,
-      slug: lesson.slug,
-      type: lesson.type,
-      sortOrder: lesson.sortOrder,
-      estimatedDurationMinutes: lesson.estimatedDurationMinutes,
-      isPreview: lesson.isPreview,
-    };
+    await this.cache.invalidateCatalog();
+    return toLessonResponse(lesson);
   }
 
   async deleteLesson(user: AuthUser, lessonId: number): Promise<void> {
@@ -187,6 +184,102 @@ export class ContentService {
       await tx.lesson.delete({ where: { id: lessonId } });
       await this.progress.recheckCourseCompletion(lesson.courseId, tx);
     });
+    await this.cache.invalidateCatalog();
+  }
+
+  async updateModule(user: AuthUser, moduleId: number, title: string) {
+    const m = await this.getModule(moduleId);
+    await this.courses.getManageable(user, m.courseId);
+    const updated = await this.prisma.module.update({ where: { id: moduleId }, data: { title } });
+    await this.cache.invalidateCatalog();
+    return toModuleResponse(updated);
+  }
+
+  async updateLesson(user: AuthUser, lessonId: number, dto: UpdateLessonDto) {
+    const lesson = await this.prisma.lesson.findUnique({ where: { id: lessonId } });
+    if (!lesson) throw lessonNotFound();
+    await this.courses.getManageable(user, lesson.courseId);
+    if (dto.textContent !== undefined && lesson.type !== 'Text') {
+      throw new AppException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'LESSON_TYPE_MISMATCH',
+        'Only Text lessons have text content.',
+      );
+    }
+
+    let move: { moduleId: number; sortOrder: number } | undefined;
+    if (dto.moduleId !== undefined) {
+      const targetId = parsePublicId('module', dto.moduleId);
+      const target = targetId === null ? null : await this.prisma.module.findUnique({ where: { id: targetId } });
+      // Another course's module is reported like a missing one.
+      if (!target || target.courseId !== lesson.courseId) {
+        throw new AppException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'MODULE_NOT_IN_COURSE',
+          'Move the lesson to a module of the same course.',
+        );
+      }
+      if (target.id !== lesson.moduleId) {
+        const last = await this.prisma.lesson.findFirst({
+          where: { moduleId: target.id },
+          orderBy: { sortOrder: 'desc' },
+          select: { sortOrder: true },
+        });
+        move = { moduleId: target.id, sortOrder: (last?.sortOrder ?? 0) + 1 };
+      }
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.lesson.update({
+        where: { id: lessonId },
+        data: {
+          title: dto.title,
+          textContent: dto.textContent,
+          estimatedDurationMinutes: dto.estimatedDurationMinutes,
+          isPreview: dto.isPreview,
+          ...move,
+        },
+      });
+      // The lesson's quiz or assignment shows the same title.
+      if (dto.title !== undefined) {
+        await tx.quiz.updateMany({ where: { lessonId }, data: { title: dto.title } });
+        await tx.assignment.updateMany({ where: { lessonId }, data: { title: dto.title } });
+      }
+      return row;
+    });
+    await this.cache.invalidateCatalog();
+    return toLessonResponse(updated);
+  }
+
+  // orderedIds must list every module of the course exactly once.
+  async reorderModules(user: AuthUser, courseId: number, orderedIds: number[]) {
+    await this.courses.getManageable(user, courseId);
+    const modules = await this.prisma.$transaction(async (tx) => {
+      const current = await tx.module.findMany({ where: { courseId }, select: { id: true } });
+      assertSameSet(current.map((m) => m.id), orderedIds, 'module');
+      for (const [i, id] of orderedIds.entries()) {
+        await tx.module.update({ where: { id }, data: { sortOrder: i + 1 } });
+      }
+      return tx.module.findMany({ where: { courseId }, orderBy: { sortOrder: 'asc' } });
+    });
+    await this.cache.invalidateCatalog();
+    return modules.map(toModuleResponse);
+  }
+
+  // orderedIds must list every lesson of the module exactly once.
+  async reorderLessons(user: AuthUser, moduleId: number, orderedIds: number[]) {
+    const m = await this.getModule(moduleId);
+    await this.courses.getManageable(user, m.courseId);
+    const lessons = await this.prisma.$transaction(async (tx) => {
+      const current = await tx.lesson.findMany({ where: { moduleId }, select: { id: true } });
+      assertSameSet(current.map((l) => l.id), orderedIds, 'lesson');
+      for (const [i, id] of orderedIds.entries()) {
+        await tx.lesson.update({ where: { id }, data: { sortOrder: i + 1 } });
+      }
+      return tx.lesson.findMany({ where: { moduleId }, orderBy: { sortOrder: 'asc' } });
+    });
+    await this.cache.invalidateCatalog();
+    return lessons.map(toLessonResponse);
   }
 
   private async getModule(id: number) {
@@ -203,4 +296,43 @@ function toModuleResponse(m: { id: number; courseId: number; title: string; sort
     title: m.title,
     sortOrder: m.sortOrder,
   };
+}
+
+function toLessonResponse(l: {
+  id: number;
+  moduleId: number;
+  courseId: number;
+  title: string;
+  slug: string;
+  type: string;
+  sortOrder: number;
+  estimatedDurationMinutes: number | null;
+  isPreview: boolean;
+}) {
+  return {
+    id: toPublicId('lesson', l.id),
+    moduleId: toPublicId('module', l.moduleId),
+    courseId: toPublicId('course', l.courseId),
+    title: l.title,
+    slug: l.slug,
+    type: l.type,
+    sortOrder: l.sortOrder,
+    estimatedDurationMinutes: l.estimatedDurationMinutes,
+    isPreview: l.isPreview,
+  };
+}
+
+// A reorder must name exactly the current items: none missing, none extra, no
+// repeats. Otherwise an item added meanwhile could be left without a place.
+function assertSameSet(current: number[], ordered: number[], kind: 'module' | 'lesson'): void {
+  const wanted = new Set(ordered);
+  const same =
+    wanted.size === ordered.length && wanted.size === current.length && current.every((id) => wanted.has(id));
+  if (!same) {
+    throw new AppException(
+      HttpStatus.UNPROCESSABLE_ENTITY,
+      'ORDER_MISMATCH',
+      'List every ' + kind + ' exactly once. Reload the page if another change was made.',
+    );
+  }
 }

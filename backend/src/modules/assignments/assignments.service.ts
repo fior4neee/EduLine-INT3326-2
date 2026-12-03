@@ -10,10 +10,11 @@ import {
   StorageService,
   SUBMISSION_URL_TTL_SECONDS,
 } from '../../common/storage/storage.service';
+import { CacheService } from '../../common/cache/cache.service';
 import { OutboxService } from '../../events/outbox.service';
 import { AccessPolicyService } from '../access/access-policy.service';
 import { CoursesService } from '../courses/courses.service';
-import { slugify } from '../courses/slug';
+import { uniqueLessonSlug } from '../content/lesson-slug';
 import { ProgressService } from '../progress/progress.service';
 import { toUserSummary } from '../users/user.mapper';
 import { extensionOf, isExtensionAllowed, submissionState, submitWindow } from './assignment-rules';
@@ -58,6 +59,7 @@ export class AssignmentsService {
     private readonly progress: ProgressService,
     private readonly outbox: OutboxService,
     private readonly storage: StorageService,
+    private readonly cache: CacheService,
   ) {}
 
   // ─── Course staff ─────────────────────────────────────────────────────────
@@ -102,6 +104,7 @@ export class AssignmentsService {
         },
       });
     });
+    await this.cache.invalidateCatalog();
     return toAssignmentResponse(assignment);
   }
 
@@ -162,6 +165,7 @@ export class AssignmentsService {
       await tx.lesson.delete({ where: { id: a.lessonId } });
       await this.progress.recheckCourseCompletion(a.courseId, tx);
     });
+    await this.cache.invalidateCatalog();
   }
 
   // Gradebook: every student in the course (except Dropped) plus anyone who
@@ -545,14 +549,4 @@ function assertDates(unlockAt: Date | null, dueAt: Date | null): void {
   if (unlockAt && dueAt && unlockAt >= dueAt) {
     throw unprocessable('INVALID_ASSIGNMENT_DATES', 'unlockAt must be before dueAt.');
   }
-}
-
-async function uniqueLessonSlug(tx: Tx, courseId: number, title: string): Promise<string> {
-  const taken = new Set(
-    (await tx.lesson.findMany({ where: { courseId }, select: { slug: true } })).map((l) => l.slug),
-  );
-  const base = slugify(title);
-  let slug = base;
-  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
-  return slug;
 }

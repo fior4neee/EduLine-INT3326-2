@@ -58,6 +58,29 @@ export class EnvironmentVariables {
   @IsIn(['console', 'outbox'])
   MAIL_TRANSPORT: 'console' | 'outbox' = 'console';
 
+  // SMTP for EMAIL_REQUESTED (password reset), sent by the outbox handler here
+  // or by the worker on the cloud. Empty SMTP_HOST = not sent, only logged.
+  @IsString()
+  SMTP_HOST: string = '';
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT: number = 587;
+
+  // true = TLS from the start (465); false = STARTTLS (587) or plain (local Mailpit)
+  @IsIn(['true', 'false'])
+  SMTP_SECURE: 'true' | 'false' = 'false';
+
+  @IsString()
+  SMTP_USER: string = '';
+
+  @IsString()
+  SMTP_PASSWORD: string = '';
+
+  @IsString()
+  MAIL_FROM: string = 'EduLine <no-reply@eduline.local>';
+
   @IsInt()
   @Min(0)
   @Max(5)
@@ -163,6 +186,26 @@ export class EnvironmentVariables {
   // Base64url-encoded 128-bit key. Production reads it from Secret Manager.
   @IsString()
   CDN_SIGNING_KEY: string = '';
+
+  // Cache for the public catalog and course pages (common/cache/cache.service.ts):
+  //   off | memory (this instance only) | redis (shared, needs REDIS_URL).
+  // Empty picks redis when REDIS_URL is set, otherwise off.
+  @IsIn(['', 'off', 'memory', 'redis'])
+  CACHE_DRIVER: '' | 'off' | 'memory' | 'redis' = '';
+
+  // e.g. redis://localhost:6379 or the Memorystore address redis://10.0.0.3:6379
+  @IsString()
+  REDIS_URL: string = '';
+
+  @IsInt()
+  @Min(1)
+  @Max(3600)
+  CACHE_CATALOG_TTL_SECONDS: number = 60;
+
+  @IsInt()
+  @Min(1)
+  @Max(3600)
+  CACHE_COURSE_TTL_SECONDS: number = 300;
 }
 
 export type AppConfigService = ConfigService<EnvironmentVariables, true>;
@@ -196,6 +239,10 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
       keyName: env.CDN_SIGNING_KEY_NAME,
       signingKey: env.CDN_SIGNING_KEY,
     });
+  }
+  if (env.CACHE_DRIVER === '') env.CACHE_DRIVER = env.REDIS_URL ? 'redis' : 'off';
+  if (env.CACHE_DRIVER === 'redis' && !env.REDIS_URL) {
+    throw new Error('CACHE_DRIVER=redis needs REDIS_URL.');
   }
   return env;
 }

@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Archive, BarChart3, ClipboardList, Eye, Globe, KeyRound, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, BarChart3, ClipboardList, Eye, FileQuestion, Globe, KeyRound, ListChecks, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   ENROLLMENT_BADGE,
   ENROLLMENT_LABEL,
@@ -20,8 +20,11 @@ import {
   getCourse,
   listStudents,
   publishCourse,
+  reorderLessons,
+  reorderModules,
   setEnrollmentStatus,
   updateCourse,
+  updateModule,
   type CourseDetail,
   type CourseStudent,
   type LessonInput,
@@ -40,6 +43,18 @@ import {
   type SubmissionType,
 } from "../services/assignments";
 import FinalQuizEditor from "../components/finalQuizEditor";
+import LessonEditor from "../components/lessonEditor";
+import { LessonQuizEditor, QuizAttemptsTable } from "../components/lessonQuizEditor";
+
+// The list with item i moved one place up (-1) or down (+1).
+function moved(ids: string[], i: number, step: -1 | 1): string[] {
+  const next = [...ids];
+  [next[i], next[i + step]] = [next[i + step], next[i]];
+  return next;
+}
+
+const iconButton =
+  "rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent";
 
 const inputClass =
   "h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500";
@@ -59,6 +74,26 @@ export default function InstructorCourseManagePage() {
   const [welcome, setWelcome] = useState<string | null>(null);
   const [addingAssignmentTo, setAddingAssignmentTo] = useState<string | null>(null);
   const [editingAssignment, setEditingAssignment] = useState<string | null>(null);
+  // At most one editor open at a time, so the page stays readable.
+  const [renamingModule, setRenamingModule] = useState<string | null>(null);
+  const [moduleDraft, setModuleDraft] = useState("");
+  const [editingLesson, setEditingLesson] = useState<string | null>(null);
+  const [quizEditor, setQuizEditor] = useState<{ moduleId?: string; lessonId?: string } | null>(null);
+  const [resultsFor, setResultsFor] = useState<string | null>(null);
+  const closeEditors = () => {
+    setRenamingModule(null);
+    setEditingLesson(null);
+    setQuizEditor(null);
+    setResultsFor(null);
+    setAddingAssignmentTo(null);
+    setEditingAssignment(null);
+  };
+  const saved = async (message: string) => {
+    closeEditors();
+    setError("");
+    setMessage(message);
+    await load();
+  };
 
   const load = useCallback(async () => {
     try {
@@ -214,25 +249,71 @@ export default function InstructorCourseManagePage() {
 
       <section className="mt-8">
         <h2 className="text-xl font-bold text-slate-900">Nội dung</h2>
-        {!isAdmin && <p className="mt-1 text-sm text-slate-500">Liên hệ Admin nếu cần thêm chương mới.</p>}
+        <p className="mt-1 text-sm text-slate-500">Dùng mũi tên để đổi thứ tự, bút chì để sửa hoặc tải video/PDF lên.</p>
         <div className="mt-4 space-y-4">
-          {course.modules.map((m) => (
+          {course.modules.map((m, mi) => (
             <div key={m.id} className="rounded-2xl border border-slate-200">
-              <div className="flex items-center justify-between bg-slate-50 px-5 py-3">
-                <h3 className="font-semibold text-slate-900">{m.title}</h3>
+              <div className="flex items-center gap-1 bg-slate-50 px-5 py-3">
+                {renamingModule === m.id ? (
+                  <form className="flex flex-1 gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void run(async () => {
+                        await updateModule(m.id, moduleDraft.trim());
+                        setRenamingModule(null);
+                      }, "Đã đổi tên chương.");
+                    }}>
+                    <input autoFocus required maxLength={200} value={moduleDraft} onChange={(e) => setModuleDraft(e.target.value)}
+                      aria-label="Tên chương" className={`${inputClass} flex-1`} />
+                    <button type="submit" disabled={busy} className="rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white">Lưu</button>
+                    <button type="button" onClick={() => setRenamingModule(null)} className="px-2 text-xs font-semibold text-slate-500">Hủy</button>
+                  </form>
+                ) : (
+                  <h3 className="mr-auto font-semibold text-slate-900">{m.title}</h3>
+                )}
+                <button type="button" disabled={busy || mi === 0} aria-label={`Đưa ${m.title} lên`} className={iconButton}
+                  onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, -1)), "Đã đổi thứ tự chương.")}>
+                  <ArrowUp size={16} />
+                </button>
+                <button type="button" disabled={busy || mi === course.modules.length - 1} aria-label={`Đưa ${m.title} xuống`} className={iconButton}
+                  onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, 1)), "Đã đổi thứ tự chương.")}>
+                  <ArrowDown size={16} />
+                </button>
+                <button type="button" disabled={busy} aria-label={`Đổi tên ${m.title}`} className={iconButton}
+                  onClick={() => {
+                    closeEditors();
+                    setModuleDraft(m.title);
+                    setRenamingModule(m.id);
+                  }}>
+                  <Pencil size={15} />
+                </button>
                 <button type="button" disabled={busy} aria-label={`Xóa ${m.title}`}
-                  onClick={() => run(() => deleteModule(m.id), "Đã xóa chương.")}
+                  onClick={() => {
+                    if (!window.confirm(`Xóa “${m.title}” và mọi bài học trong chương?`)) return;
+                    void run(() => deleteModule(m.id), "Đã xóa chương.");
+                  }}
                   className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
                   <Trash2 size={16} />
                 </button>
               </div>
               <ul className="divide-y divide-slate-100">
-                {m.lessons.map((l) => {
+                {m.lessons.map((l, li) => {
                   const a = assignments.get(l.id);
+                  const lessonIds = m.lessons.map((x) => x.id);
                   return (
                   <Fragment key={l.id}>
                   <li className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
-                    <span className="w-16 text-xs font-semibold text-slate-400">{l.type === "Assignment" ? "Bài tập" : l.type}</span>
+                    <span className="flex flex-col">
+                      <button type="button" disabled={busy || li === 0} aria-label={`Đưa ${l.title} lên`} className={iconButton}
+                        onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, -1)), "Đã đổi thứ tự bài học.")}>
+                        <ArrowUp size={13} />
+                      </button>
+                      <button type="button" disabled={busy || li === m.lessons.length - 1} aria-label={`Đưa ${l.title} xuống`} className={iconButton}
+                        onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, 1)), "Đã đổi thứ tự bài học.")}>
+                        <ArrowDown size={13} />
+                      </button>
+                    </span>
+                    <span className="w-16 text-xs font-semibold text-slate-400">{l.type === "Assignment" ? "Bài tập" : l.type === "Quiz" ? "Kiểm tra" : l.type}</span>
                     <Link to={`/courses/${course.slug}/lessons/${l.id}`} className="text-slate-800 hover:text-blue-600 hover:underline">{l.title}</Link>
                     {a && (
                       <>
@@ -272,6 +353,26 @@ export default function InstructorCourseManagePage() {
                         </button>
                       </>
                     )}
+                    {l.type === "Quiz" && (
+                      <>
+                        <button type="button" disabled={busy}
+                          onClick={() => {
+                            closeEditors();
+                            setQuizEditor({ lessonId: l.id });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                          <FileQuestion size={12} /> Câu hỏi
+                        </button>
+                        <button type="button" disabled={busy}
+                          onClick={() => {
+                            closeEditors();
+                            setResultsFor(l.id);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                          <ListChecks size={12} /> Kết quả
+                        </button>
+                      </>
+                    )}
                     {l.isPreview && (
                       <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Học thử</span>
                     )}
@@ -280,13 +381,40 @@ export default function InstructorCourseManagePage() {
                     </span>
                     {/* Assignment rows use the "Xóa" button above, which also warns about submissions. */}
                     {!a && (
+                      <button type="button" disabled={busy} aria-label={`Sửa ${l.title}`} className={iconButton}
+                        onClick={() => {
+                          closeEditors();
+                          setEditingLesson(l.id);
+                        }}>
+                        <Pencil size={14} />
+                      </button>
+                    )}
+                    {!a && (
                       <button type="button" disabled={busy} aria-label={`Xóa ${l.title}`}
-                        onClick={() => run(() => deleteLesson(l.id), "Đã xóa bài học.")}
+                        onClick={() => {
+                          if (!window.confirm(`Xóa bài “${l.title}”?${l.type === "Quiz" ? " Bài kiểm tra và kết quả của học viên cũng bị xóa." : ""}`)) return;
+                          void run(() => deleteLesson(l.id), "Đã xóa bài học.");
+                        }}
                         className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
                         <Trash2 size={14} />
                       </button>
                     )}
                   </li>
+                  {editingLesson === l.id && (
+                    <li>
+                      <LessonEditor lessonId={l.id} modules={course.modules} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+                    </li>
+                  )}
+                  {quizEditor?.lessonId === l.id && (
+                    <li>
+                      <LessonQuizEditor lessonId={l.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+                    </li>
+                  )}
+                  {resultsFor === l.id && (
+                    <li>
+                      <QuizAttemptsTable lessonId={l.id} onClose={closeEditors} />
+                    </li>
+                  )}
                   {a && editingAssignment === a.id && (
                     <li>
                       <AssignmentForm
@@ -307,6 +435,18 @@ export default function InstructorCourseManagePage() {
                 })}
               </ul>
               <AddLessonForm busy={busy} onAdd={(input) => run(() => createLesson(m.id, input), "Đã thêm bài học.")} />
+              {quizEditor?.moduleId === m.id ? (
+                <LessonQuizEditor moduleId={m.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+              ) : (
+                <button type="button"
+                  onClick={() => {
+                    closeEditors();
+                    setQuizEditor({ moduleId: m.id });
+                  }}
+                  className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                  <FileQuestion size={14} /> Thêm bài kiểm tra
+                </button>
+              )}
               {addingAssignmentTo === m.id ? (
                 <AssignmentForm
                   busy={busy}
@@ -321,7 +461,7 @@ export default function InstructorCourseManagePage() {
               ) : (
                 <button type="button"
                   onClick={() => {
-                    setEditingAssignment(null);
+                    closeEditors();
                     setAddingAssignmentTo(m.id);
                   }}
                   className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-violet-700 hover:bg-violet-50">
@@ -331,7 +471,6 @@ export default function InstructorCourseManagePage() {
             </div>
           ))}
         </div>
-        {isAdmin && (
         <form onSubmit={onAddModule} className="mt-4 flex flex-wrap gap-2">
           <input required maxLength={200} value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)}
             placeholder="Tên chương mới, ví dụ: Chương 1: Giới thiệu" className={`${inputClass} min-w-[280px] flex-1`} />
@@ -340,7 +479,6 @@ export default function InstructorCourseManagePage() {
             <Plus size={16} /> Thêm chương
           </button>
         </form>
-        )}
       </section>
 
       {/* Students */}

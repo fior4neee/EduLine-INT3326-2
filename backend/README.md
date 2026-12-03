@@ -81,6 +81,9 @@ npm run seed:demo
 # Optional: Add 5 courses (C, networking, statistics, macroeconomics, Vietnamese culture) with VMLU quizzes
 npm run seed:catalog
 
+# Or all of the above at once, plus 20 students with a month of activity (EMPTIES the database first)
+npm run demo:reset -- --yes
+
 # Start the application in development mode (http://localhost:8000/api/v1)
 npm run start:dev
 ```
@@ -88,6 +91,20 @@ npm run start:dev
 - Swagger: http://localhost:8000/api/docs · health check: `GET /api/v1/health`
 - The API listens on **port 8000**, which is what `frontend/.env.development` points at.
 - With `MAIL_TRANSPORT=console` (the default), password reset links are printed in the API log instead of emailed.
+
+### Demo accounts
+
+`npm run demo:reset -- --yes` empties the database in `DATABASE_URL` and loads the full demo in about 15 seconds: the Admin from `.env` (`SEED_ADMIN_*`), 4 instructors, 13 courses (8 demo, 5 with lesson text and VMLU quizzes), and 20 students with a month of progress, quiz attempts, graded assignments and notifications (`prisma/seed-activity.ts`).
+
+| Account | Password | What to show |
+|---|---|---|
+| Admin from `SEED_ADMIN_USERNAME` | `SEED_ADMIN_PASSWORD` | Users, instructor requests, all courses |
+| `minh.nguyen` (also `anh.tran`, `bao.le`, `ha.pham`) | `Instructor#2026` | Course C ("Nhập môn lập trình với ngôn ngữ C"): edit, reorder, quizzes, gradebook, analytics |
+| `student.demo` | `Student#2026` | Half way through course C: dashboard, "continue", quizzes, AI tutor |
+| `student01` … `student20` | `Student#2026` | The seeded class (8 have completed course C) |
+| Restricted course "Cloud Lab — Lớp riêng" | course password `Demo#2026` | Enrolling with a password |
+
+Password-reset emails: set `MAIL_TRANSPORT=outbox` and `SMTP_HOST` (locally [Mailpit](https://mailpit.axllent.org/): `docker run -d --name eduline-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit:v1.21.8`, then `SMTP_HOST=localhost SMTP_PORT=1025`, inbox at http://localhost:8025). Without `SMTP_HOST` the reset link is printed in the API log (`MAIL_TRANSPORT=console`).
 
 ### Code layout
 
@@ -696,6 +713,25 @@ Tasks 5.7, 6.2, 6.4 and 7.2 of [docs/cloud-data-plan.md](docs/cloud-data-plan.md
 | 81 | **AI tutor gives real steps for using the site** ([docs/ai-tutor.md](docs/ai-tutor.md) §2): `tutor-help.ts` has 13 help topics with exact button names, sent with every question instead of searched. **When you change a student page, update its topic**: `npm test` fails if a quoted button name is no longer in the frontend. Also fixes the help saying assignments accept files (not on the website yet). The tutor can now explain creating an account, notifications and instructor requests without refusing. New `heldout` benchmark suite. No migration or API change, and no reindex needed. | In the benchmark (each question asked 3 times), site steps went from 3/60 to 60/60, and new questions from 3/54 to 53/54. |
 | 82 | **AI tutor recovers from broken model replies** ([docs/ai-tutor.md](docs/ai-tutor.md) §2): real line breaks inside the JSON text are repaired. Other broken, empty or cut-off replies are asked for once more, if the first took under 5 s. It still counts as one question towards the daily limit. A dropped connection no longer causes a server error. No migration or API change. | Students see fewer errors and "could not answer" messages. |
 
+### Changes as of 03/12/2026 (M2 weeks 4–9)
+
+| # | Change | Why |
+|---|---|---|
+| 83 | **Edit and reorder modules and lessons** (week 4): `PATCH /modules/{id}`, `PATCH /lessons/{id}` (title, text, duration, preview, or move to another module of the course; the slug never changes), `PATCH /courses/{id}/modules/reorder` and `PATCH /modules/{id}/lessons/reorder` (the full list in the new order, else `422 ORDER_MISMATCH`). Renaming a Quiz or Assignment lesson renames its quiz or assignment. **Fix:** `POST /courses/{id}/modules` was Admin only; course instructors may now create modules, as the RBAC matrix says. | Instructors could not fix a typo or change the order without deleting lessons. |
+| 84 | **Lesson quiz editor** (week 6): `POST /modules/{id}/quizzes` creates a Quiz lesson with its quiz and questions at the end of the module; `PATCH /quizzes/{id}` changes settings and, until a student starts, the questions (`409 QUIZ_ALREADY_ATTEMPTED` after); `GET /quizzes/{id}/attempts` lists every student's attempts for course staff. Deleting the lesson deletes the quiz. No quiz "publish": students see it when the course is published. | Lesson quizzes could only be created by seed scripts. |
+| 85 | **`QUIZ_SUBMITTED` event** (week 7, root README §13): written in the same transaction that scores an attempt (lesson quizzes, including expired attempts closed later, and final quizzes), once per attempt. Payload `{attemptId, quizId, courseId, userId, score, maxScore, passed, isFinalQuiz}`. No notification. The worker accepts it (otherwise Pub/Sub would retry it forever). | The event contract listed it for analytics; it also proves "scored exactly once" in the load test. |
+| 86 | **Cache for the catalog and course pages** (week 5, root README §12, ADR-006): `CACHE_DRIVER=off\|memory\|redis`, `REDIS_URL`. `GET /courses` pages (60 s) and the shared part of `GET /courses/{id}` for published courses (5 min) are cached; `viewer` is read for each caller, and Draft/Archived courses are never cached. Every course, module, lesson, quiz, assignment or instructor-name change clears all cached pages at once (version number in the keys). If Redis fails, reads go to the database. Student counts can be up to the TTL old. | The load test compares p95 with the cache off and on. |
+| 87 | **Week 8 security review**: `test/rbac.int-spec.ts` runs T01–T31 of [docs/rbac-matrix.md](docs/rbac-matrix.md) (T23/T24 are storage tests) and the same checks for changes 83–84; checklist results in [docs/security-checklist.md](docs/security-checklist.md) §C. `npm audit fix` updated multer (through `@nestjs/platform-express`) and cross-spawn. | |
+| 88 | **Load test** (week 9, [docs/capacity-and-load-test.md](docs/capacity-and-load-test.md) §4): `npm run loadtest:seed` (course, 10-question quiz, 500 enrolled students, signed tokens), k6 scenarios L1–L4 in `loadtest/k6/`, `npm run loadtest:verify` (every attempt scored exactly once). | |
+| 89 | **Quiz peak optimisation** (week 9, found by the load test): saving an answer went from about 13 database round trips to 4 (quiz definition cached via CacheService, one conditional `UPDATE` per answer instead of a transaction, no read-back), and scoring writes points with one `UPDATE` per value. Same API and error codes. | +30 % throughput at the spike; L2 with 500 students: submit p95 155 ms, 0 errors ([docs/capacity-and-load-test.md](docs/capacity-and-load-test.md) §4). |
+| 90 | **Demo reset** (week 10): `npm run demo:reset -- --yes` empties the database and runs `seed`, `seed:demo`, `seed:catalog` and the new `seed:activity` (20 students, a month of activity in 3 courses, a final quiz). See "Demo accounts". Refuses without `--yes`, and in production without `--allow-production`. | One command before every demo. |
+| 91 | **Password-reset email over SMTP** (closes root README §16 "Email provider"): `EMAIL_REQUESTED` is sent with nodemailer by the outbox handler (local) or the worker (cloud). New settings `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`. Vietnamese template; the log records the event id only, never the address or link. The worker now accepts `EMAIL_REQUESTED` and, without SMTP, fails it so Pub/Sub retries it instead of dropping it. | "Quên mật khẩu?" works end to end. |
+| 92 | **Frontend for weeks 4–6 features (with M4's pages)**: `/forgot-password` and `/reset-password`; change password on `/account`; on the course management page: rename and reorder modules, reorder, edit and move lessons, upload lesson video and PDFs, create and edit lesson quizzes, see quiz results; file submissions on assignments and file downloads in the gradebook. | The instructor and student demo flows run in the browser. |
+| 93 | **CI** (`.github/workflows/ci.yml`, root README week 2): backend build, unit and integration tests against pgvector Postgres, the offline AI tutor benchmark and `npm audit` (critical); worker unit and integration tests; frontend lint and build. | A failing RBAC test blocks the merge. |
+| 94 | **Fix: local file downloads answered 500.** `res.sendFile` needs an absolute path and the default `STORAGE_LOCAL_DIR` (`uploads`) is relative; the driver now resolves it. Found by the browser demo check. | Videos, PDFs and submissions download locally again. |
+| 95 | **Course page learner count is read live**, not from the cache, so a student who just enrolled sees it change. | Found by the browser demo check. |
+| 96 | **Cloud steps for weeks 8–10** in `infrastructure/scripts/cloud-week10.sh` (Cloud Shell): secrets, migration, API and worker deploy, Scheduler, bucket CORS, cloud load test, optional Memorystore. **Cost estimate** in [docs/cost-estimate.md](docs/cost-estimate.md). | |
+
 ---
 
 ## 6. Jobs for later
@@ -707,7 +743,7 @@ These are agreed to be done later. The fields already exist, so no schema change
 | 1 | **Email verification.** Design the flow (email link + token), and decide what an unverified user cannot do. | `User.isVerified` (always `false` for now). Nothing is blocked. |
 | 2 | **Quiz time limit and attempt limit rules.** Decide defaults and how the API enforces them (reject answers after `expiresAt`, reject a new attempt past `maxAttempts`). | `Quiz.timeLimitMinutes`, `Quiz.maxAttempts`, `QuizAttempt.expiresAt`, all optional. Quizzes are untimed and unlimited. |
 | 3 | **Password reset email template** in the worker (M6) for `EMAIL_REQUESTED` with `template: "password-reset"`. | API side done; set `MAIL_TRANSPORT=outbox` once the worker sends it. |
-| 4 | **RBAC tests** T01–T31 for M2's endpoints. | Jest + Supertest are set up (change 57), with M3's progress, scoring and analytics tests. No M2 tests yet. |
+| 4 | ~~**RBAC tests** T01–T31~~ Done (change 87). | `test/rbac.int-spec.ts` |
 | 5 | **Cloud Storage driver** (M6): implement `gcs-storage.driver.ts`. | Endpoints, checks and the local driver are done (change 65–67). |
 | 6 | **Frontend for uploads** (M4/M2): instructor video/PDF upload on the course page; file submission and download on the assignment panel. | API done (changes 66–67). |
 
@@ -754,9 +790,16 @@ Base path `/api/v1`. Full request/response shapes are in Swagger (`/api/docs`). 
 | `GET /courses/{id}/students` | course staff | `?status=`; `[{enrollment, student}]` |
 | `PATCH /enrollments/{id}` | course staff | `{status: "Suspended" \| "Active"}` |
 | `POST /courses/{id}/modules` | course staff | `{title}`; added at the end |
+| `PATCH /modules/{id}` | course staff | `{title}` |
+| `PATCH /courses/{id}/modules/reorder` | course staff | `{orderedIds: ["mod_…", …]}`: every module of the course once. `422 ORDER_MISMATCH` otherwise |
 | `DELETE /modules/{id}` | course staff | Deletes its lessons too |
 | `POST /modules/{id}/lessons` | course staff | `{title, type: "Text" \| "Video" \| "Document", textContent?, estimatedDurationMinutes?, isPreview?}` |
-| `DELETE /lessons/{id}` | course staff | |
+| `PATCH /lessons/{id}` | course staff | `{title?, textContent?, estimatedDurationMinutes?, isPreview?, moduleId?}`; `null` clears text or duration. `textContent` on a non-Text lesson: `422 LESSON_TYPE_MISMATCH`. `moduleId` moves it to the end of another module of the same course |
+| `PATCH /modules/{id}/lessons/reorder` | course staff | `{orderedIds: ["les_…", …]}`: every lesson of the module once |
+| `POST /modules/{id}/quizzes` | course staff | Creates a Quiz lesson and its quiz: `{title, passingScorePercentage?, timeLimitMinutes?, maxAttempts?, estimatedDurationMinutes?, questions: [{questionText, options (2–8), correctOptionIndex, points?}]}` → quiz with answers, `201` |
+| `PATCH /quizzes/{id}` | course staff | Any of the fields above. `questions` replaces all of them; `409 QUIZ_ALREADY_ATTEMPTED` once a student has started |
+| `GET /quizzes/{id}/attempts` | course staff | Every attempt, newest first: `{student, status, score, maxScore, passed, startedAt, submittedAt}` |
+| `DELETE /lessons/{id}` | course staff | Also deletes its quiz or assignment |
 | `POST /lessons/{id}/content/upload-url` | course staff | `{kind: "video" \| "resource", contentType, sizeBytes}` → `{key, uploadUrl, method, headers, expiresAt}`. Video: `video/mp4`, `video/webm`, ≤ 200 MB, Video lessons only. Resource: `application/pdf`, ≤ 100 MB |
 | `POST /lessons/{id}/content/complete` | course staff | `{kind, key}` after the browser `PUT`s the file. Checks size, type and the file's first bytes; a bad file is deleted (`422`). Returns the lesson |
 | `DELETE /lessons/{id}/content/video` · `DELETE /lessons/{id}/content/resources/{index}` | course staff | `204`; also deletes the stored file |

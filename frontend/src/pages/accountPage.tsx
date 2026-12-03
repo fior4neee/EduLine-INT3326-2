@@ -5,6 +5,7 @@ import { useAuth } from "../auth/auth-context";
 import { getErrorMessage } from "../services/api";
 import { ROLE_BADGE, ROLE_LABEL } from "../lib/roles";
 import { requestInstructorRole } from "../services/auth";
+import ChangePasswordForm from "../components/changePasswordForm";
 
 export default function AccountPage() {
   const { user, logout, reload, setUser } = useAuth();
@@ -136,6 +137,8 @@ export default function AccountPage() {
           </div>
         ))}
       </dl>
+
+      <ChangePasswordForm />
     </main>
   );
 }

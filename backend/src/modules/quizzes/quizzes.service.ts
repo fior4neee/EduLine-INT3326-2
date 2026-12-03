@@ -4,6 +4,7 @@ import type { AuthUser } from '../../common/auth/auth-user';
 import { PrismaService } from '../../common/database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
 import { toPublicId, parsePublicId } from '../../common/ids/public-id';
+import { OutboxService } from '../../events/outbox.service';
 import { CoursesService } from '../courses/courses.service';
 import { ScoringService } from '../scoring/scoring.service';
 
@@ -17,7 +18,7 @@ const notFound = () => fail(HttpStatus.NOT_FOUND, 'FINAL_QUIZ_NOT_FOUND', 'Final
 
 @Injectable()
 export class QuizzesService {
-  constructor(private readonly prisma: PrismaService, private readonly courses: CoursesService, private readonly scoring: ScoringService) {}
+  constructor(private readonly prisma: PrismaService, private readonly courses: CoursesService, private readonly scoring: ScoringService, private readonly outbox: OutboxService) {}
 
   async getForEditor(user: AuthUser, courseId: number) {
     await this.courses.getManageable(user, courseId);
@@ -103,8 +104,10 @@ export class QuizzesService {
       const scoreInput = current.answers.map((a) => ({ id: a.id, questionId: a.questionId, selectedOptionIndex: supplied.get(a.questionId) ?? null }));
       const scored = this.scoring.score(attempt.quiz.questions, scoreInput);
       for (const row of scored.perAnswer) await tx.attemptAnswer.update({ where: { id: row.id }, data: { pointsAwarded: row.points } });
-      const changed = await tx.quizAttempt.updateMany({ where: { id: attemptId, status: 'InProgress' }, data: { status: 'Submitted', score: scored.score, maxScore: scored.maxScore, passed: this.scoring.isPassed(scored.score, scored.maxScore, attempt.quiz.passingScorePercentage), submittedAt: new Date() } });
+      const passed = this.scoring.isPassed(scored.score, scored.maxScore, attempt.quiz.passingScorePercentage);
+      const changed = await tx.quizAttempt.updateMany({ where: { id: attemptId, status: 'InProgress' }, data: { status: 'Submitted', score: scored.score, maxScore: scored.maxScore, passed, submittedAt: new Date() } });
       if (!changed.count) return tx.quizAttempt.findUniqueOrThrow({ where: { id: attemptId } });
+      await this.outbox.add(tx, 'QUIZ_SUBMITTED', { attemptId: toPublicId('attempt', attemptId), quizId: toPublicId('quiz', attempt.quizId), courseId: toPublicId('course', attempt.quiz.courseId), userId: attempt.userId, score: scored.score, maxScore: scored.maxScore, passed, isFinalQuiz: true });
       return tx.quizAttempt.findUniqueOrThrow({ where: { id: attemptId } });
     });
     return this.result(result);

@@ -74,12 +74,12 @@ test('DB failure is not acknowledged, can be retried, and is not exposed in logs
   });
 });
 
-test('EMAIL_REQUESTED, unknown and malformed messages never reach fanout or return 2xx', async () => {
+test('malformed EMAIL_REQUESTED, unknown and malformed messages never reach fanout or return 2xx', async () => {
   const logs: unknown[] = [];
   await withServer({ handle: async () => { assert.fail('must not call fanout'); }, logger: (e) => logs.push(e) }, async (url) => {
-    for (const type of ['EMAIL_REQUESTED', 'UNKNOWN']) {
+    for (const [type, status] of [['EMAIL_REQUESTED', 400], ['UNKNOWN', 422]] as const) {
       const res = await post(url, wrapped({ ...envelope, type, data: { resetUrl: 'sensitive-link' } }));
-      assert.equal(res.status, 422);
+      assert.equal(res.status, status);
     }
     assert.equal((await post(url, { message: { data: 'bad' } })).status, 400);
     const invalid = await fetch(`${url}/pubsub/notifications`, {

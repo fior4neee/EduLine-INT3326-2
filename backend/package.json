@@ -19,12 +19,17 @@
     "test:int": "jest --selectProjects int --runInBand",
     "seed:m3": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-m3.ts",
     "seed:catalog": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-catalog.ts",
+    "seed:activity": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-activity.ts",
+    "demo:reset": "node --env-file=.env -r ts-node/register/transpile-only scripts/demo-reset.ts",
     "eval:scoring": "ts-node --transpile-only scripts/eval/scoring-vmlu.ts",
     "eval:progress": "ts-node --transpile-only scripts/eval/progress-replay.ts",
     "eval:analytics": "ts-node --transpile-only scripts/eval/analytics-crosscheck.ts",
     "eval:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-eval.ts",
     "bench:tutor": "node --env-file=.env -r ts-node/register/transpile-only scripts/eval/tutor-bench.ts",
-    "bench:tutor:offline": "ts-node --transpile-only scripts/eval/tutor-bench.ts --offline"
+    "bench:tutor:offline": "ts-node --transpile-only scripts/eval/tutor-bench.ts --offline",
+    "loadtest:seed": "node --env-file=.env -r ts-node/register/transpile-only scripts/loadtest/seed.ts",
+    "loadtest:verify": "node --env-file=.env -r ts-node/register/transpile-only scripts/loadtest/verify.ts",
+    "loadtest:notify": "node --env-file=.env -r ts-node/register/transpile-only scripts/loadtest/notify-latency.ts"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"
@@ -47,6 +52,8 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.4",
     "helmet": "^8.3.0",
+    "ioredis": "^5.11.1",
+    "nodemailer": "^10.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
@@ -57,6 +64,7 @@
     "@types/express": "^5.0.6",
     "@types/jest": "29.5.14",
     "@types/node": "^20.19.43",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "6.0.3",
     "jest": "29.7.0",
     "prettier": "^3.9.10",

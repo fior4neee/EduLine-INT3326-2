@@ -20,8 +20,6 @@ backend/prisma/*.db
 *.sql
 *.dump
 !backend/prisma/migrations/**
-# Legacy export, removed after the cloud import (cloud-data-plan 5.1)
-!infrastructure/eduline-data.sql
 
 # Terraform
 .terraform/
@@ -46,3 +44,7 @@ backend/uploads/
 backend/eval-results/
 
 /infrastructure/docs/evidence/
+
+# Load test tokens and results (npm run loadtest:seed, k6 --summary-export)
+backend/loadtest/tokens.json
+backend/loadtest/results/

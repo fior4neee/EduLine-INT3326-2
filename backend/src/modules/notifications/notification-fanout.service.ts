@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { EmailSender, renderEmail } from '../../common/mail/email-sender';
 import type { Tx } from '../../common/database/prisma.service';
 import { EntityKind, parsePublicId, toPublicId } from '../../common/ids/public-id';
 import type { EventPayloads, EventType } from '../../events/event-types';
@@ -46,7 +47,11 @@ const WELCOME_IMAGE = '/images/student-learning.png';
 export class NotificationFanoutService {
   private readonly logger = new Logger('NotificationFanout');
 
-  constructor(private readonly notifications: NotificationsService) {}
+  constructor(
+    private readonly notifications: NotificationsService,
+    // Absent or unconfigured: emails are logged as not sent (development).
+    @Optional() private readonly email?: EmailSender,
+  ) {}
 
   // Returns how many notifications were created.
   async handle(event: OutboxEnvelope, tx: Tx): Promise<number> {
@@ -69,10 +74,21 @@ export class NotificationFanoutService {
         return this.onSubmissionCommented(event as OutboxEnvelope<'SUBMISSION_COMMENTED'>, tx);
       case 'COURSE_PUBLISHED':
         return 0; // nobody is enrolled in a course that was just published
-      case 'EMAIL_REQUESTED':
-        // Email sending is not built yet (M6). Nothing to notify in the app.
-        this.logger.warn(`Email not sent (no email sender configured): ${event.eventId}`);
+      case 'QUIZ_SUBMITTED':
+        // For analytics, which reads scores straight from quiz_attempts today.
+        // The student sees the result at once, so there is nothing to notify.
         return 0;
+      case 'EMAIL_REQUESTED': {
+        // Sent over SMTP (common/mail/email-sender.ts). No in-app notification.
+        // At-least-once: after a crash the same email may be sent twice.
+        if (!this.email?.configured) {
+          this.logger.warn(`Email not sent (SMTP_HOST is not set): ${event.eventId}`);
+          return 0;
+        }
+        const { to, template, data } = (event as OutboxEnvelope<'EMAIL_REQUESTED'>).data;
+        await this.email.send(renderEmail(template, data, to), event.eventId);
+        return 0;
+      }
       default:
         this.logger.warn(`No handler for event type ${String(event.type)}`);
         return 0;

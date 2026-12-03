@@ -14,6 +14,7 @@ Architecture, decisions, and review material. Code-level API shapes live in [`ba
 | [capacity-and-load-test.md](capacity-and-load-test.md) | DB connections vs Cloud Run instances, k6 scenarios, GCP credit plan | 9 | M1, M5 |
 | [ai-tutor.md](ai-tutor.md) | AI tutor: DeepSeek + Vietnamese embeddings over the public catalog, security layers, eval | 8 | M2 |
 | [tutor-benchmark.md](tutor-benchmark.md) | AI tutor benchmark: what it measures, how to run it, how to add questions, results | 8 | M2 |
+| [cost-estimate.md](cost-estimate.md) | Monthly cost for 100 / 1,000 / 10,000 users, what dominates it, how to lower it | 10 | M2 (for M5's week 10 analysis) |
 | [cloud-data-plan.md](cloud-data-plan.md) | How local data gets to Cloud SQL, files to Cloud Storage, and who runs the shared demo environment | 5–7 | M1, M6 |
 
 ## Diagrams

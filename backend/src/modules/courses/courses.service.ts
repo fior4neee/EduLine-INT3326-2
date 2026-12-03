@@ -1,6 +1,10 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createHash } from 'node:crypto';
 import { Course, Prisma } from '@prisma/client';
 import type { AuthUser } from '../../common/auth/auth-user';
+import { CacheService } from '../../common/cache/cache.service';
+import type { EnvironmentVariables } from '../../common/config/env.validation';
 import { PrismaService, Tx } from '../../common/database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
 import { parsePublicId, toPublicId } from '../../common/ids/public-id';
@@ -42,6 +46,8 @@ export class CoursesService {
     private readonly access: AccessPolicyService,
     private readonly users: UsersService,
     private readonly outbox: OutboxService,
+    private readonly cache: CacheService,
+    private readonly config: ConfigService<EnvironmentVariables, true>,
   ) {}
 
   // ─── Lookups used by other modules ────────────────────────────────────────
@@ -129,31 +135,57 @@ export class CoursesService {
     return paginated(rows, total, query);
   }
 
-  // Course detail and outline, by "crs_1234", "1234" or slug.
+  // One catalog page as the API returns it. The same for every caller, so it is
+  // cached (CACHE_CATALOG_TTL_SECONDS; student counts can be that old).
+  catalogPage(query: CatalogQueryDto) {
+    const queryKey = createHash('sha1')
+      .update(JSON.stringify(Object.entries(query).sort(([a], [b]) => a.localeCompare(b))))
+      .digest('hex');
+    return this.cache.wrap(`catalog:${queryKey}`, this.config.get('CACHE_CATALOG_TTL_SECONDS', { infer: true }), async () => {
+      const page = await this.listCatalog(query);
+      return paginated(await this.present(page.data), page.meta.total, query);
+    });
+  }
+
+  // Course detail and outline, by "crs_1234", "1234" or slug. The page of a
+  // published course is the same for everyone and is cached
+  // (CACHE_COURSE_TTL_SECONDS); only `viewer` is read for each caller.
   async getDetail(user: AuthUser | undefined, idOrSlug: string) {
     const id = parsePublicId('course', idOrSlug);
     if (id === null && !SLUG_REGEX.test(idOrSlug)) throw courseNotFound();
+    const where: Prisma.CourseWhereUniqueInput = id !== null ? { id } : { slug: idOrSlug };
 
-    const course = await this.prisma.course.findUnique({
-      where: id !== null ? { id } : { slug: idOrSlug },
-      include: { ...courseInclude, ...outlineInclude },
-    });
-    if (!course || !(await this.access.canSeeCourse(user, course))) throw courseNotFound();
+    // null when the course is missing or not published: never served from the cache.
+    const published = await this.cache.wrap(
+      `course:${id !== null ? `id:${id}` : `slug:${idOrSlug}`}`,
+      this.config.get('CACHE_COURSE_TTL_SECONDS', { infer: true }),
+      async () => {
+        const course = await this.loadDetail(where);
+        return course && isPublished(course.visibility) ? this.toDetail(course) : null;
+      },
+    );
 
-    const [presented, prerequisites, isStaff, enrollment] = await Promise.all([
-      this.presentOne(course),
-      this.prisma.course.findMany({
-        where: { id: { in: course.prerequisites.map((p) => p.prerequisiteCourseId) } },
-        select: { id: true, title: true, slug: true },
-      }),
-      this.access.isCourseStaff(user, course.id),
-      this.access.getEnrollment(user, course.id),
+    let page = published;
+    let courseId: number;
+    if (page) {
+      courseId = parsePublicId('course', page.id)!;
+    } else {
+      const course = await this.loadDetail(where);
+      if (!course || !(await this.access.canSeeCourse(user, course))) throw courseNotFound();
+      page = await this.toDetail(course);
+      courseId = course.id;
+    }
+
+    // The learner count is read live: a student who just enrolled must see it
+    // change, which a cached page (up to CACHE_COURSE_TTL_SECONDS old) would not.
+    const [isStaff, enrollment, studentCount] = await Promise.all([
+      this.access.isCourseStaff(user, courseId),
+      this.access.getEnrollment(user, courseId),
+      this.prisma.enrollment.count({ where: { courseId, status: { in: ['Active', 'Completed'] } } }),
     ]);
-
     return {
-      ...presented,
-      modules: toOutline(course.modules),
-      prerequisites: prerequisites.map((p) => ({ ...p, id: toPublicId('course', p.id) })),
+      ...page,
+      stats: { ...page.stats, studentCount },
       // What the caller can do here, so the page can show the right button.
       viewer: {
         isStaff,
@@ -164,6 +196,25 @@ export class CoursesService {
           completedAt: enrollment.completedAt,
         },
       },
+    };
+  }
+
+  private loadDetail(where: Prisma.CourseWhereUniqueInput) {
+    return this.prisma.course.findUnique({ where, include: { ...courseInclude, ...outlineInclude } });
+  }
+
+  private async toDetail(course: NonNullable<Awaited<ReturnType<CoursesService['loadDetail']>>>) {
+    const [presented, prerequisites] = await Promise.all([
+      this.presentOne(course),
+      this.prisma.course.findMany({
+        where: { id: { in: course.prerequisites.map((p) => p.prerequisiteCourseId) } },
+        select: { id: true, title: true, slug: true },
+      }),
+    ]);
+    return {
+      ...presented,
+      modules: toOutline(course.modules),
+      prerequisites: prerequisites.map((p) => ({ ...p, id: toPublicId('course', p.id) })),
     };
   }
 
@@ -215,7 +266,7 @@ export class CoursesService {
     assertWindow(dto.enrollmentOpensAt ?? null, dto.enrollmentClosesAt ?? null);
     const passwordHash = dto.coursePassword ? await hashSecret(dto.coursePassword) : null;
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.changed(this.prisma.$transaction(async (tx) => {
       const prerequisiteIds = unique(dto.prerequisiteCourseIds ?? []);
       await assertCoursesExist(tx, prerequisiteIds);
 
@@ -241,7 +292,7 @@ export class CoursesService {
         include: courseInclude,
       });
       return course;
-    });
+    }));
   }
 
   async update(user: AuthUser, id: number, dto: UpdateCourseDto): Promise<CourseWithLinks> {
@@ -266,7 +317,7 @@ export class CoursesService {
           ? null
           : await hashSecret(dto.coursePassword);
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.changed(this.prisma.$transaction(async (tx) => {
       if (dto.slug !== undefined && dto.slug !== course.slug) {
         await assertSlugFree(tx, dto.slug);
       }
@@ -296,7 +347,7 @@ export class CoursesService {
         },
         include: courseInclude,
       });
-    });
+    }));
   }
 
   // Draft/Archived → Public/Restricted, or switch between the two.
@@ -321,7 +372,7 @@ export class CoursesService {
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    return this.changed(this.prisma.$transaction(async (tx) => {
       const updated = await tx.course.update({
         where: { id },
         data: { visibility },
@@ -334,17 +385,19 @@ export class CoursesService {
         });
       }
       return updated;
-    });
+    }));
   }
 
   // Soft delete. Enrolled students keep read-only access and their results.
   async archive(user: AuthUser, id: number): Promise<CourseWithLinks> {
     await this.getManageable(user, id);
-    return this.prisma.course.update({
-      where: { id },
-      data: { visibility: 'Archived' },
-      include: courseInclude,
-    });
+    return this.changed(
+      this.prisma.course.update({
+        where: { id },
+        data: { visibility: 'Archived' },
+        include: courseInclude,
+      }),
+    );
   }
 
   async addInstructor(user: AuthUser, courseId: number, userId: string): Promise<CourseWithLinks> {
@@ -360,6 +413,7 @@ export class CoursesService {
       data: [{ courseId, instructorId: userId }],
       skipDuplicates: true,
     });
+    await this.cache.invalidateCatalog();
     return this.prisma.course.findUniqueOrThrow({
       where: { id: courseId },
       include: courseInclude,
@@ -372,7 +426,7 @@ export class CoursesService {
     userId: string,
   ): Promise<CourseWithLinks> {
     await this.getManageable(user, courseId);
-    return this.prisma.$transaction(async (tx) => {
+    return this.changed(this.prisma.$transaction(async (tx) => {
       const instructors = await tx.courseInstructor.findMany({
         where: { courseId },
         select: { instructorId: true },
@@ -391,10 +445,17 @@ export class CoursesService {
         where: { courseId_instructorId: { courseId, instructorId: userId } },
       });
       return tx.course.findUniqueOrThrow({ where: { id: courseId }, include: courseInclude });
-    });
+    }));
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
+
+  // Runs a write, then clears cached catalog and course pages once it has committed.
+  private async changed<T>(write: Promise<T>): Promise<T> {
+    const result = await write;
+    await this.cache.invalidateCatalog();
+    return result;
+  }
 
   private async resolveSlug(tx: Tx, requested: string | undefined, title: string): Promise<string> {
     if (requested) {

@@ -14,6 +14,7 @@ import {
   type Assignment,
 } from "../services/assignments";
 import SubmissionComments from "./submissionComments";
+import { DownloadSubmissionButton, SubmitFileForm } from "./submissionFile";
 
 // Assignment view inside the lesson page, laid out like Canvas: details row,
 // instructions, and a "Bài nộp" (submission) box on the side.
@@ -162,10 +163,16 @@ export default function AssignmentPanel({
               </form>
             )}
             {canSubmit && acceptsFile && (
-              <p className="mt-3 rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-500">
-                Nộp bằng tệp {a.allowedExtensions.length ? `(${a.allowedExtensions.join(", ")})` : ""} sẽ có trong
-                bản cập nhật tới.
-              </p>
+              <SubmitFileForm
+                assignmentId={a.id}
+                allowedExtensions={a.allowedExtensions}
+                resubmit={Boolean(sub)}
+                onSubmitted={() => {
+                  setNotice(sub ? "Đã nộp lại bài." : "Đã nộp bài!");
+                  void load();
+                  onSubmitted();
+                }}
+              />
             )}
             {notice && <p className="mt-3 text-sm text-emerald-700">{notice}</p>}
             {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
@@ -195,6 +202,7 @@ export default function AssignmentPanel({
                 </p>
               )}
               {sub.feedback && <p className="rounded-lg bg-emerald-50 p-2 text-emerald-900">“{sub.feedback}”</p>}
+              {sub.fileName && <DownloadSubmissionButton submissionId={sub.id} fileName={sub.fileName} />}
               {sub.textBody && (
                 <details className="pt-1">
                   <summary className="cursor-pointer text-blue-600">Xem bài đã nộp</summary>

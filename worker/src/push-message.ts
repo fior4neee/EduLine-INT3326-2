@@ -11,7 +11,7 @@ export class PushMessageError extends Error {
   }
 }
 
-type SupportedEventType = Exclude<EventType, 'EMAIL_REQUESTED'>;
+type SupportedEventType = EventType;
 type RecordValue = Record<string, unknown>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,6 +92,21 @@ const payloadChecks = {
     requireValid(isId('assignment', data.assignmentId));
     requireValid(isId('course', data.courseId));
     requireValid(isUuid(data.authorId) && isUuid(data.studentId));
+  },
+  QUIZ_SUBMITTED(data: RecordValue) {
+    requireValid(isId('attempt', data.attemptId));
+    requireValid(isId('quiz', data.quizId));
+    requireValid(isId('course', data.courseId));
+    requireValid(isUuid(data.userId));
+    requireValid(typeof data.maxScore === 'number' && Number.isInteger(data.maxScore) && data.maxScore >= 0);
+    requireValid(typeof data.score === 'number' && Number.isInteger(data.score));
+    requireValid(data.score >= 0 && data.score <= data.maxScore);
+    requireValid(typeof data.passed === 'boolean' && typeof data.isFinalQuiz === 'boolean');
+  },
+  EMAIL_REQUESTED(data: RecordValue) {
+    requireValid(typeof data.to === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.to) && data.to.length <= 254);
+    requireValid(data.template === 'password-reset');
+    requireValid(isRecord(data.data) && Object.values(data.data).every((v) => typeof v === 'string'));
   },
   COURSE_COMPLETED(data: RecordValue) {
     requireValid(isId('enrollment', data.enrollmentId));

@@ -338,6 +338,27 @@ gcloud run deploy worker --image $IMG --region asia-southeast1 `
 
 Kiểm chứng 2026-11-14: không token → `403`; `/health` có identity token → `200`; `COURSE_PUBLISHED` hợp lệ qua Pub/Sub → `204`; message `"hello"` → `400` × 5 (cách nhau ~12/15/21/22 s) rồi vào `notifications-dlq-sub` (`DeliveryCount=5`).
 
+### Tuần 8–10: AI tutor, email đặt lại mật khẩu, load test trên cloud
+
+Các bước mới gom vào một script bash cho **Cloud Shell**, chạy từng bước một từ thư mục gốc repo rồi kiểm tra output: [`scripts/cloud-week10.sh`](scripts/cloud-week10.sh). Script không in giá trị secret; secret nhập bằng `read -s` và truyền qua stdin.
+
+| Bước | Lệnh | Ghi chú |
+|---|---|---|
+| 0 | `bash infrastructure/scripts/cloud-week10.sh check` | Chỉ đọc: service, secret, migration, Scheduler, `/health` |
+| 1 | `… secrets` | Tạo `deepseek-api-key` (sa-api), `hf-token` (tùy chọn, sa-api), `smtp-password` (sa-worker) |
+| 2 | `… migrate` | `prisma migrate deploy` qua Auth Proxy (cổng 5434): extension `vector` + bảng AI tutor (`20261128000000_ai_tutor`). **Trước** bước 3 (D7) |
+| 3 | `… deploy-api` | Thêm `DEEPSEEK_API_KEY` (và `HF_TOKEN` nếu có), `TUTOR_REINDEX_INTERVAL_MS=0` (Scheduler lo việc này), `CACHE_DRIVER=off` trừ khi có Memorystore |
+| 4 | `SMTP_HOST=… SMTP_USER=… MAIL_FROM=… … deploy-worker` | Worker gửi `EMAIL_REQUESTED` qua SMTP. Thiếu SMTP thì worker trả lỗi để Pub/Sub thử lại rồi vào DLQ, không âm thầm bỏ email |
+| 5 | `… scheduler` | Job `tutor-reindex` mỗi giờ (`:17`), cùng kiểu với `outbox-flush` |
+| 6 | `… cors http://localhost:5173 <origin khác>` | CORS của bucket hiện chỉ cho `localhost:5173`; thêm origin của frontend nếu có domain |
+| 7 | `… loadtest 500` | Seed học viên load test lên Cloud SQL, chạy k6 (L2 `full`), kiểm tra chấm điểm đúng một lần, rồi xóa dữ liệu. Kết quả local: `backend/docs/capacity-and-load-test.md` §4 |
+| — | `… memorystore` | Tùy chọn, tốn phí (~35 USD/tháng): chỉ in kế hoạch |
+
+Lưu ý demo trên cloud:
+- Chưa có domain nên frontend chạy local trỏ vào API cloud (`npm run dev:cloud`); `FRONTEND_URL` và CORS giữ `http://localhost:5173`.
+- Video/PDF trên cloud cần Cloud CDN ký URL (edge của M5, đang chờ domain). Trước khi có edge, bài học video trên cloud không phát được; demo video chạy local.
+- `db-f1-micro` có ít kết nối: `api max-instances × connection_limit` + worker phải nằm dưới giới hạn (mục Worker ở trên).
+
 ### Việc tiếp theo
 
 - [x] Chạy migration lên Cloud SQL qua Auth Proxy (5 migration) và seed Admin (mật khẩu mạnh, không dùng giá trị trong `.env.example`)

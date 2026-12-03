@@ -78,3 +78,59 @@ export async function submitQuizAttempt(attemptId: string, answers: AnswerInput[
 export async function getQuizAttempt(attemptId: string): Promise<QuizAttempt> {
   return (await api.get<QuizAttempt>(`/attempts/${attemptId}`)).data;
 }
+
+// ─── Course staff: creating and editing lesson quizzes ─────────────────────
+
+export interface QuizQuestionInput {
+  questionText: string;
+  options: string[];
+  correctOptionIndex: number;
+  points?: number;
+}
+
+export interface LessonQuizInput {
+  title: string;
+  passingScorePercentage?: number;
+  timeLimitMinutes?: number | null;
+  maxAttempts?: number | null;
+  estimatedDurationMinutes?: number | null;
+  questions: QuizQuestionInput[];
+}
+
+export interface EditableLessonQuiz {
+  id: string;
+  lessonId: string;
+  courseId: string;
+  title: string;
+  passingScorePercentage: number;
+  timeLimitMinutes: number | null;
+  maxAttempts: number | null;
+  // true once a student has started: questions can no longer change.
+  locked: boolean;
+  questions: Array<QuizQuestionInput & { id: string; points: number }>;
+}
+
+export interface StaffAttemptRow {
+  id: string;
+  student: { id: string; firstName: string; lastName: string; username: string };
+  status: "InProgress" | "Submitted";
+  score: number | null;
+  maxScore: number | null;
+  passed: boolean | null;
+  startedAt: string;
+  submittedAt: string | null;
+}
+
+// Adds a Quiz lesson with its quiz at the end of the module.
+export async function createLessonQuiz(moduleId: string, input: LessonQuizInput): Promise<EditableLessonQuiz> {
+  return (await api.post<EditableLessonQuiz>(`/modules/${moduleId}/quizzes`, input)).data;
+}
+
+// `questions` replaces all of them; refused (409 QUIZ_ALREADY_ATTEMPTED) once locked.
+export async function updateLessonQuiz(quizId: string, input: Partial<LessonQuizInput>): Promise<EditableLessonQuiz> {
+  return (await api.patch<EditableLessonQuiz>(`/quizzes/${quizId}`, input)).data;
+}
+
+export async function listQuizAttempts(quizId: string): Promise<StaffAttemptRow[]> {
+  return (await api.get<{ data: StaffAttemptRow[] }>(`/quizzes/${quizId}/attempts`)).data.data;
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import SubmissionComments from "../components/submissionComments";
+import { DownloadSubmissionButton } from "../components/submissionFile";
 import { getErrorMessage } from "../services/api";
 import {
   formatDateTime,
@@ -158,7 +159,11 @@ function GradePanel({ row, maxPoints, onGraded }: { row: GradebookRow; maxPoints
           {sub.textBody}
         </p>
       )}
-      {sub.fileName && <p className="mt-3 text-sm text-slate-700">Tệp: {sub.fileName}</p>}
+      {sub.fileName && (
+        <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+          Tệp: <DownloadSubmissionButton submissionId={sub.id} fileName={sub.fileName} />
+        </p>
+      )}
 
       <form onSubmit={onSubmit} className="mt-4 space-y-2">
         <label className="block text-sm font-semibold text-slate-700" htmlFor="grade-score">

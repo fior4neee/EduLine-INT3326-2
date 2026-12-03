@@ -561,5 +561,5 @@ Pub/Sub delivers **at least once**, so consumers must be idempotent and dedupe o
 - [x] ORM: **Prisma**
 - [x] Token transport: **Authorization header** (backend README change #20, ADR-008)
 - [x] Assignment resubmission: **one submission per student**, replaceable until `dueAt` or grading (backend README change #25)
-- [ ] Email provider for the worker: SendGrid or Resend
+- [x] Email provider for the worker: **any SMTP server** (nodemailer; Gmail app password, SendGrid or Resend SMTP, Mailpit locally) (backend README change 91)
 - [ ] Cloud SQL connection limit vs Cloud Run `max-instances` (pool size × instances must stay under the DB limit)

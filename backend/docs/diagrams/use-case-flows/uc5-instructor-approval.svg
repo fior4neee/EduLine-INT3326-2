@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440" role="img" aria-label="UC5 · Duyệt giảng viên"><defs>
+<marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3e4c59"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#3e4c59" stroke-width="1.8"/></marker>
+</defs>
+<rect width="2560" height="1440" fill="#ffffff"/>
+<text x="60" y="74" fill="#1f2933" font-size="48" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">UC5 · Duyệt giảng viên</text>
+<text x="60" y="118" fill="#52606d" font-size="28" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Người dùng xin làm giảng viên, Admin duyệt</text>
+<rect x="764.25" y="150" width="709" height="1210" rx="16" fill="#eef4fd" stroke="#9db7e0" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1118.75" y="1346" fill="#3c64a8" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">BACKEND · NestJS API</text>
+<rect x="87.25" y="172" width="325.5" height="104" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="2.5"/>
+<text x="250" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Người dùng</text>
+<text x="250" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">React</text>
+<line x1="250" y1="276" x2="250" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="434.75" y="172" width="325.5" height="104" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="2.5"/>
+<text x="597.5" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Admin</text>
+<text x="597.5" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">React</text>
+<line x1="597.5" y1="276" x2="597.5" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="782.25" y="172" width="325.5" height="104" rx="10" fill="#dae8fc" stroke="#4a72b0" stroke-width="2.5"/>
+<text x="945" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">API</text>
+<text x="945" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">auth · users · guard</text>
+<line x1="945" y1="276" x2="945" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1129.75" y="172" width="325.5" height="104" rx="10" fill="#dae8fc" stroke="#4a72b0" stroke-width="2.5"/>
+<text x="1292.5" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Thông báo</text>
+<text x="1292.5" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">outbox → worker</text>
+<line x1="1292.5" y1="276" x2="1292.5" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1477.25" y="172" width="325.5" height="104" rx="10" fill="#d5e8d4" stroke="#5f9a4c" stroke-width="2.5"/>
+<text x="1640" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">PostgreSQL</text>
+<text x="1640" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Cloud SQL</text>
+<line x1="1640" y1="276" x2="1640" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<circle cx="80" cy="330" r="22" fill="#2f4f86"/>
+<text x="80" y="339" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">1</text>
+<line x1="250" y1="338" x2="941" y2="338" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="321.78999999999996" y="300" width="551.4200000000001" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="597.5" y="324" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">POST /auth/register (chọn "Giảng viên")</text>
+<circle cx="80" cy="400" r="22" fill="#2f4f86"/>
+<text x="80" y="409" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">2</text>
+<path d="M945 378 h52 v34 h-48" fill="none" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1006" y="378" width="372.28000000000003" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1013" y="402" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">băm mật khẩu bằng argon2id</text>
+<circle cx="80" cy="482" r="22" fill="#2f4f86"/>
+<text x="80" y="491" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">3</text>
+<line x1="945" y1="490" x2="1636" y2="490" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1078.8" y="452" width="427.40000000000003" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="476" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">lưu: Student + yêu cầu Pending</text>
+<circle cx="80" cy="552" r="22" fill="#2f4f86"/>
+<text x="80" y="561" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">4</text>
+<line x1="945" y1="560" x2="254" y2="560" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<rect x="383.79999999999995" y="522" width="427.40000000000003" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="597.5" y="546" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">201 · tài khoản vẫn là Student</text>
+<circle cx="80" cy="622" r="22" fill="#2f4f86"/>
+<text x="80" y="631" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">5</text>
+<line x1="597.5" y1="630" x2="941" y2="630" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="585.11" y="592" width="372.28000000000003" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="771.25" y="616" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">GET /admin/users?…=Pending</text>
+<circle cx="80" cy="692" r="22" fill="#2f4f86"/>
+<text x="80" y="701" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">6</text>
+<path d="M945 670 h52 v34 h-48" fill="none" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1006" y="670" width="482.52000000000004" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1013" y="694" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">RolesGuard: chỉ Admin (khác → 403)</text>
+<circle cx="80" cy="774" r="22" fill="#2f4f86"/>
+<text x="80" y="783" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">7</text>
+<line x1="597.5" y1="782" x2="941" y2="782" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="433.53" y="744" width="675.44" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="771.25" y="768" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">POST /admin/users/:id/instructor-request/approve</text>
+<circle cx="80" cy="876" r="22" fill="#2f4f86"/>
+<text x="80" y="885" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">8</text>
+<line x1="945" y1="884" x2="1636" y2="884" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1047.3816" y="814" width="490.2368000000001" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="838" fill="#1f2933" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">TRANSACTION: Pending → Approved,</text>
+<rect x="1062.264" y="846" width="460.4720000000001" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="870" fill="#1f2933" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Student → Instructor + sự kiện</text>
+<circle cx="80" cy="946" r="22" fill="#2f4f86"/>
+<text x="80" y="955" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">9</text>
+<line x1="945" y1="954" x2="601.5" y2="954" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<rect x="667.79" y="916" width="206.92000000000002" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="771.25" y="940" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">200 · đã duyệt</text>
+<circle cx="80" cy="1016" r="22" fill="#2f4f86"/>
+<text x="80" y="1025" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">10</text>
+<line x1="945" y1="1024" x2="1288.5" y2="1024" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="967.06" y="986" width="303.38" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1118.75" y="1010" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">tạo thông báo kết quả</text>
+<circle cx="80" cy="1086" r="22" fill="#2f4f86"/>
+<text x="80" y="1095" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">11</text>
+<line x1="250" y1="1094" x2="941" y2="1094" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="466.48" y="1056" width="262.04" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="597.5" y="1080" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">POST /auth/refresh</text>
+<circle cx="80" cy="1156" r="22" fill="#2f4f86"/>
+<text x="80" y="1165" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">12</text>
+<line x1="945" y1="1164" x2="1636" y2="1164" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1099.47" y="1126" width="386.06" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="1150" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">đọc vai trò mới từ database</text>
+<circle cx="80" cy="1226" r="22" fill="#2f4f86"/>
+<text x="80" y="1235" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">13</text>
+<line x1="945" y1="1234" x2="254" y2="1234" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<rect x="390.69" y="1196" width="413.62" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="597.5" y="1220" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">token mới: vai trò Instructor</text>
+<rect x="1866" y="150" width="640" height="1202" rx="18" fill="#f7f9fc" stroke="#c4d1e3" stroke-width="2"/>
+<text x="1898" y="206" fill="#2f4f86" font-size="36" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Backend làm gì?</text>
+<circle cx="1916" cy="259" r="20" fill="#2f4f86"/>
+<text x="1916" y="268" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">1</text>
+<text x="1952" y="268" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Không tự phong quyền</text>
+<text x="1952" y="306" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Đăng ký luôn tạo Student. Chỉ Admin được</text>
+<text x="1952" y="339" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">đổi vai trò, và Admin không đổi được vai</text>
+<text x="1952" y="372" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">trò của chính mình.</text>
+<circle cx="1916" cy="426" r="20" fill="#2f4f86"/>
+<text x="1916" y="435" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">2</text>
+<text x="1952" y="435" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Guard chặn từ đầu</text>
+<text x="1952" y="473" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Mọi API /admin/* đều qua RolesGuard:</text>
+<text x="1952" y="506" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">không phải Admin thì nhận 403.</text>
+<circle cx="1916" cy="560" r="20" fill="#2f4f86"/>
+<text x="1916" y="569" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">3</text>
+<text x="1952" y="569" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Duyệt có điều kiện</text>
+<text x="1952" y="607" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Chỉ duyệt yêu cầu đang Pending; duyệt</text>
+<text x="1952" y="640" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">hai lần cũng chỉ có tác dụng một lần.</text>
+<circle cx="1916" cy="694" r="20" fill="#2f4f86"/>
+<text x="1916" y="703" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">4</text>
+<text x="1952" y="703" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Quyền nằm trong token</text>
+<text x="1952" y="741" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Token cũ giữ vai trò cũ tối đa 15 phút;</text>
+<text x="1952" y="774" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">lần refresh tiếp theo lấy vai trò mới.</text>
+<line x1="60" y1="1394" x2="104" y2="1394" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<text x="118" y="1403" fill="#52606d" font-size="25" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">yêu cầu</text>
+<line x1="230" y1="1394" x2="274" y2="1394" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<text x="288" y="1403" fill="#52606d" font-size="25" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">phản hồi</text>
+</svg>

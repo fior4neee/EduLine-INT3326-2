@@ -78,3 +78,37 @@ PR reviewers: tick the relevant rows in the PR description.
 | CI identity | GitHub Actions authenticates with Workload Identity Federation (no JSON key in GitHub secrets) | Workflow file | M5 |
 | Logs | Search logs for `Bearer`, `password`, `Signature=` → no hits | Logs Explorer | M1 |
 | Budget | Billing budget with alerts at 50 / 80 / 100 % | Billing console | M1 |
+
+## C. Week 8 review of the backend (M2, 03/12/2026)
+
+Each rule in §A checked against the code. ✅ = holds, ⚠️ = holds with a note, ❌ = not met, — = not the backend's.
+
+| Rule | Result | Evidence |
+|---|---|---|
+| argon2id, password never logged or returned | ✅ | `common/security/hashing.ts` (19 MiB, t=2). `rbac.int-spec.ts` checks responses for hashes |
+| Same password rules FE/BE | ✅ | `auth/password-policy.ts`, `frontend/src/lib/password-policy.ts` |
+| JWT algorithm pinned, 15 min, secret from env | ✅ | `common-auth.module.ts`: HS256 sign and verify, issuer checked. T02/T02b test expired, `alg: none` and wrong-key tokens |
+| Refresh tokens hashed, reuse revokes the family | ✅ | `token.service.ts`. T07 |
+| Same login error for unknown user and wrong password | ✅ | `auth.service.ts`: `INVALID_CREDENTIALS`, and a dummy hash for unknown users so timing matches |
+| Global `JwtAuthGuard`, explicit `@Public()` | ✅ | `app.module.ts` guards; every public route is marked |
+| Course routes use `AccessPolicy` | ✅ | T09–T31 and the week 4/6 authoring checks |
+| Personal queries scoped by caller (IDOR) | ✅ | T27, T29, T31 return 404 for other users' attempts, submissions, notifications |
+| No hashes, token hashes, storage keys or `correctOptionIndex` for students | ✅ | T08, T22, T26 and "no response leaks" in `rbac.int-spec.ts` |
+| Global `ValidationPipe` whitelist + forbidNonWhitelisted | ✅ | `app.module.ts`. T03, T04 |
+| DTO bounds, `pageSize ≤ 100`, ids parsed | ✅ | `pagination.ts`, `public-id.pipes.ts` |
+| No `$queryRawUnsafe` / `$executeRawUnsafe` in `src` | ✅ | Tagged `$queryRaw` only: outbox (`SKIP LOCKED`), health, AI tutor (pgvector), all reviewed. Tests use `$executeRawUnsafe` for `TRUNCATE` only |
+| No network calls inside transactions | ⚠️ | Holds for request handlers. The outbox publishes to Pub/Sub inside its claim transaction on purpose (at-least-once, ADR-005), with a 15 s timeout |
+| Files checked before signing and at `/complete` | ✅ | `lesson-media.service.ts`, `upload-limits.ts`, `file-signature.ts`; `storage.int-spec.ts` |
+| helmet, exact CORS list, no stack traces to clients | ✅ | `main.ts`, `all-exceptions.filter.ts` |
+| Rate limits: login, register, password reset, enroll, AI tutor | ⚠️ | `@AuthRateLimit()` routes and `TutorController`. Refresh is on the normal limit on purpose (256-bit tokens, called on every page load). Counters are per instance; Cloud Armor (M5) is the shared limit |
+| JSON logs with requestId, userId, route, status, latency; no tokens or URLs | ✅ | `request-context.middleware.ts` logs the route pattern, not the URL; `ConsoleLogger({ json: true })` in production |
+| No secret in the repo | ✅ | Only `.env.example` files, `frontend/.env.development` and `.env.cloud` (public API URL) are tracked |
+| Production secrets in Secret Manager | — | M1/M5. Needed: `jwt-access-secret`, `database-url`, `cdn-signing-key`, `internal-api-token`, `deepseek-api-key`, `hf-token` |
+| Refresh token storage (frontend) | ⚠️ | `localStorage`, accepted trade-off in ADR-008 (M4, M1) |
+| No `dangerouslySetInnerHTML` | ✅ | None in `frontend/src`; the AI tutor renders its own React elements |
+| AI tutor: content access checked, retrieved text as data, rate limit and max tokens | ✅ | [ai-tutor.md](ai-tutor.md) §3 |
+| `npm audit --omit=dev --audit-level=high` | ⚠️ | Frontend clean. Backend: multer and cross-spawn fixed with `npm audit fix`. Left: `prisma` → `@prisma/config` → `deepmerge-ts`, `effect` (high). These run in the Prisma CLI (`migrate deploy`), never on a request; the fix is Prisma 7, a breaking upgrade. Recheck after the demo |
+
+Found and fixed in this review: `POST /courses/{id}/modules` was limited to Admin, although the matrix lets course instructors create modules (backend README change 83).
+
+Still open for the week 8 review (§B), not backend code: HTTPS/HSTS, ingress, Cloud Armor, IAM, gitleaks, container scan and CI identity (M5, M1).

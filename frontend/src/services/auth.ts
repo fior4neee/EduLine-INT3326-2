@@ -100,3 +100,20 @@ export async function decideInstructorRequest(userId: string, approve: boolean):
 export async function setAccountType(userId: string, accountType: AccountType): Promise<User> {
   return (await api.patch<User>(`/admin/users/${userId}`, { accountType })).data;
 }
+
+// ─── Passwords ──────────────────────────────────────────────────────────────
+
+// Always succeeds from the user's point of view (no hint whether the email exists).
+export async function forgotPassword(email: string): Promise<void> {
+  await api.post("/auth/forgot-password", { email });
+}
+
+// `token` comes from the link in the email (/reset-password?token=…).
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  await api.post("/auth/reset-password", { token, newPassword });
+}
+
+// Logged in. Other sessions are signed out; this one stays.
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await api.patch("/users/me/password", { currentPassword, newPassword });
+}

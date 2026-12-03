@@ -82,3 +82,77 @@ Must do on day one of using GCP (M1):
 3. Weekly check of the billing report in the Monday meeting (1 line in the progress slide).
 
 Monthly estimates for 100 / 1,000 / 10,000 users are M5's week 10 cost analysis; the table above is only about not running out of credit before week 9.
+
+## 4. Running the load test (M2, week 9)
+
+Everything is in `backend/`. k6 runs from its Docker image, so nothing else needs installing.
+
+```powershell
+# 1. Data: 500 students enrolled in "load-test-course", a 10-question quiz, and
+#    signed tokens in loadtest/tokens.json (valid 3 h; signed with this .env's JWT secret).
+npm run loadtest:seed                      # --students 100 for a smaller run, --clean to remove
+
+# 2. The API, with a pool big enough for the test (§1), e.g. in .env:
+#    DATABASE_URL=...?connection_limit=20&pool_timeout=10
+npm run build; npm run start:prod         # not start:dev: watch mode costs CPU
+
+# 3. A scenario. PROFILE = smoke | local | full (L2 also: spike = L4)
+docker run --rm -i -v "${PWD}/loadtest:/loadtest" -w /loadtest/k6 `
+  -e BASE_URL=http://host.docker.internal:8000/api/v1 -e PROFILE=local `
+  grafana/k6:0.57.0 run --summary-export=/loadtest/results/quiz-local.json quiz.js
+
+# 4. After L2/L4: every attempt scored exactly once
+npm run loadtest:verify
+```
+
+| File | Scenario | Thresholds (fail the run when missed) |
+|---|---|---|
+| `k6/catalog.js` | L1 / L1b. Run with `CACHE_DRIVER=off`, then `redis`, and `-e LABEL=…` | p95 < 300 ms for the catalog and course page, errors < 1 % |
+| `k6/quiz.js` | L2 (`full`: 50 → 100 → 500 VUs, hold 5 min) and L4 (`spike`) | p95 submit < 1 s, save < 500 ms, errors < 1 % |
+| `k6/lesson.js` | L3 | p95 < 300 ms |
+
+Notes:
+
+- Every request carries a student token, because rate limits count per user and all k6 traffic comes from one IP. Through Cloud Armor (M5), allow the test machine's IP or raise the limit for the run.
+- `THINK=0.2` shortens think time in `quiz.js`, to push a local machine harder with fewer VUs.
+- Against Cloud Run: seed Cloud SQL with that environment's `DATABASE_URL` and `JWT_ACCESS_SECRET` (`npm run loadtest:seed -- --allow-production` if `NODE_ENV=production`), set `BASE_URL` to the API, and `--min-instances 1` first (§1). Remove the data afterwards with `--clean`.
+- Results (`--summary-export`) go to `loadtest/results/`, which is not committed.
+
+### Local results, 03/12/2026
+
+One API process (production build, `connection_limit=20`, Redis cache on for the quiz runs), PostgreSQL 16 and Redis 7 in Docker, k6 0.57 in Docker, all on one 22-thread laptop. Cloud Run and Cloud SQL will differ: these numbers show the code's behaviour and its bottleneck, not cloud capacity. The cloud run (§2 table) is still M5's.
+
+| Run | Load | p95 | Errors | Result |
+|---|---|---|---|---|
+| L1, cache off | 100 VUs | catalog 16.5 ms, course 19.7 ms | 0 % | ✅ |
+| L1b, Redis cache | 100 VUs | catalog 8.9 ms, course 11.8 ms | 0 % | ✅ about 45 % lower |
+| L2 `full` (the plan) | 50 → 100 → **500 VUs**, 5 min at 500 | submit **155 ms**, save 67 ms, start 102 ms | 0 % of 75,323 | ✅ 5,791 quizzes, all scored exactly once (`loadtest:verify`) |
+| L2 `full`, **1,000 VUs** (`PEAK=1000`) | 50 → 100 → 1,000 VUs, 5 min at 1,000 | submit p90 892 ms, **p95 1.20 s**, p99 1.88 s; save p95 557 ms, p99 1.05 s; start p95 803 ms | 0 % of 139,963 | ❌ p95 just over target (submit < 1 s, save < 500 ms); 10,761 quizzes, 222 req/s, all scored exactly once |
+| L3 | 100 VUs | 8.3 ms (video and text lesson) | 0 % | ✅ |
+| L4 spike, before fix | 0 → 500 VUs in 30 s, think time 0.2 s | submit 1.82 s | 0.004 % | ❌ capped at 269 req/s |
+| L4 spike, after fix | same | submit 2.1 s, save 1.21 s | 0 % | ❌ but 350 req/s (+30 %), 30 % more quizzes |
+
+#### Performance targets (NFR) against the measured values
+
+Measured 03/12/2026 on the setup above, Redis cache on, at the plan's load for each row. Target / measured.
+
+| Route group | Load | p90 | p95 | p99 | Errors | Met |
+|---|---|---|---|---|---|---|
+| Catalog read (`GET /courses`, `GET /courses/{slug}`) | 200 VUs (L1 `full`) | < 200 ms / 3.9 ms (course page 5.5 ms) | < 300 ms / 4.3 ms (6.1 ms) | < 800 ms / 5.5 ms (7.3 ms) | < 1 % / 0 % of 24,092 | ✅ |
+| Open lesson, including the signed URL | 200 VUs (L3 `full`) | < 200 ms / 7.3 ms | < 300 ms / 7.9 ms | < 800 ms / 10.2 ms | < 1 % / 0 % of 22,606 | ✅ |
+| Quiz submit at 500 users | 500 VUs (L2 `full`) | < 600 ms / 38 ms | < 1 s / 46 ms | < 2 s / 72 ms | < 1 % / 0 % of 75,505 | ✅ 16,566 quizzes, all scored exactly once |
+| Notification delivered (grade → student's notification) | 300 grades in 60 s during the 500-VU quiz run | 1.48 s | < 10 s / 1.61 s | 1.66 s | 0 of 300 grades failed, 0 notifications missing | ✅ |
+| *Quiz submit at 1,000 users (beyond the plan)* | 1,000 VUs | 892 ms | 1.20 s | 1.88 s | 0 % of 139,963 | ❌ p95 over 1 s on one instance |
+
+- Lesson open: the test lesson has no uploaded video, so the link is the development sample, not a signed Cloud CDN URL; the enrollment and access checks run as usual. Signing a CDN URL is a local HMAC (no network call), so on GCS it should add well under a millisecond.
+- Notification time is from sending the grade request to the notification row existing, with the API's in-process outbox polling every 2 s (`OUTBOX_POLL_INTERVAL_MS=2000`). On the cloud the event also goes through Pub/Sub and the worker, which adds its own delay: measure it there with `npm run loadtest:notify -- --api <cloud API>`.
+- The quiz at 500 VUs was faster in this run (submit p95 46 ms) than in the first run (155 ms) with the same code. The first run started right after a rebuild and with other work on the laptop; take this spread as normal run-to-run change, and compare runs only on the same machine and conditions.
+
+**Bottleneck found:** at the spike, the API process used 288 % of a core (JavaScript plus Prisma's query engine) while PostgreSQL used 52 % and Redis under 1 %. One API instance is CPU-bound; the database is not the limit.
+
+**Fixed (backend README change 89):** saving an answer took about 13 database round trips and now takes 4: the quiz and its questions are cached (they cannot change once attempted, and edits clear the cache), each answer is one conditional `UPDATE` instead of a 4-step transaction, and the response is built without reading it back. Scoring writes points with one `UPDATE` per distinct value instead of one per answer.
+
+**At 1,000 users** one instance is just past its limit: no request failed, but the slowest 5 % waited over a second. During the hold the API used 205 % of a core (the spike saturated at 288 %), PostgreSQL 35 % and 21 connections (the pool of 20 plus one check), Redis 3 %. The median stayed low (submit 114 ms): most students noticed nothing, and the waits are queueing in the busy process, not slow queries. A second instance halves the load on each, which puts both back under the targets.
+
+**What this means for Cloud Run:** the spike used think times of 0.2 s, about 10 times the plan's. At the plan's think time, one instance passes 500 VUs with a large margin. For spikes, the limit scales with instances: keep `--concurrency 80`, `--max-instances 4` and `connection_limit=10` (§1); 4 instances use at most 40 connections. Measure DB connections and CPU in Cloud SQL during the cloud run.
+

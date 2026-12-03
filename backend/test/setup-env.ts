@@ -17,6 +17,10 @@ process.env.OUTBOX_POLL_INTERVAL_MS = '0';
 // The AI tutor never calls real models in tests (tutor.int-spec.ts fakes them);
 // these override any keys in backend/.env.
 process.env.TUTOR_REINDEX_INTERVAL_MS = '0';
+// Off by default, so tests that change rows directly never read a stale page.
+// test/cache.int-spec.ts turns it on.
+process.env.CACHE_DRIVER = 'off';
+process.env.REDIS_URL = '';
 process.env.DEEPSEEK_API_KEY = '';
 process.env.HF_TOKEN = '';
 process.env.ASSIGNMENT_REMINDER_INTERVAL_MS = '0';

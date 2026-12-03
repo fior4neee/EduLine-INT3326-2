@@ -37,8 +37,7 @@ export class CoursesController {
   @Public()
   @Get('courses')
   async catalog(@Query() query: CatalogQueryDto) {
-    const page = await this.courses.listCatalog(query);
-    return paginated(await this.courses.present(page.data), page.meta.total, query);
+    return this.courses.catalogPage(query);
   }
 
   @Roles('Admin')

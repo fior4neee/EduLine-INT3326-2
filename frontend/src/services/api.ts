@@ -159,6 +159,26 @@ const MESSAGES: Record<string, string> = {
   INVALID_ASSIGNMENT_DATES: "Ngày mở phải trước hạn nộp.",
   COMMENT_NOT_ALLOWED: "Bạn không thể bình luận ở đây nữa.",
   NOTIFICATION_NOT_FOUND: "Không tìm thấy thông báo.",
+  // Passwords
+  INVALID_RESET_TOKEN: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới.",
+  INVALID_CURRENT_PASSWORD: "Mật khẩu hiện tại không đúng.",
+  PASSWORD_REUSED: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+  // Course content and quizzes
+  MODULE_NOT_FOUND: "Không tìm thấy chương.",
+  ORDER_MISMATCH: "Thứ tự không còn khớp (có thay đổi khác vừa được lưu). Hãy tải lại trang.",
+  LESSON_TYPE_MISMATCH: "Chỉ bài học dạng văn bản mới có nội dung văn bản.",
+  MODULE_NOT_IN_COURSE: "Chỉ chuyển được sang chương của cùng khóa học.",
+  QUIZ_NOT_FOUND: "Không tìm thấy bài kiểm tra.",
+  QUIZ_REQUIRES_QUESTIONS: "Thêm ít nhất một câu hỏi.",
+  INVALID_QUESTION_OPTIONS: "Mỗi câu hỏi cần 2–8 lựa chọn và một đáp án đúng.",
+  QUIZ_ALREADY_ATTEMPTED: "Đã có học viên làm bài, nên không sửa được câu hỏi nữa. Bạn vẫn sửa được tên và cài đặt.",
+  // Files
+  FILE_TOO_LARGE: "Tệp quá lớn.",
+  FILE_CONTENT_MISMATCH: "Nội dung tệp không khớp với loại tệp. Hãy chọn đúng tệp video hoặc PDF.",
+  UPLOAD_NOT_FOUND: "Không tìm thấy tệp vừa tải lên. Hãy thử tải lại.",
+  STORAGE_NOT_CONFIGURED: "Máy chủ chưa cấu hình nơi lưu tệp.",
+  TOO_MANY_RESOURCES: "Bài học đã có quá nhiều tài liệu.",
+  SUBMISSION_CONFLICT: "Bài nộp vừa thay đổi ở nơi khác. Hãy tải lại trang.",
 };
 
 const FIELD_LABELS: Record<string, string> = {

@@ -35,12 +35,17 @@ export function isSafeKey(key: string): boolean {
 // and wiped on restart.
 export class LocalStorageDriver implements StorageDriver {
   readonly name = 'local';
+  // Absolute: Express's res.sendFile refuses relative paths, and the default
+  // STORAGE_LOCAL_DIR ("uploads") is relative to the working directory.
+  private readonly rootDir: string;
 
   constructor(
-    private readonly rootDir: string,
+    rootDir: string,
     private readonly publicApiUrl: string,
     private readonly secret: string,
-  ) {}
+  ) {
+    this.rootDir = path.resolve(rootDir);
+  }
 
   async signUpload(bucket: BucketKind, key: string, opts: SignUploadOptions): Promise<UploadTarget> {
     const exp = Math.floor(Date.now() / 1000) + opts.ttlSeconds;

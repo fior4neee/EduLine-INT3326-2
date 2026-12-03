@@ -2,6 +2,7 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { seconds, ThrottlerModule } from '@nestjs/throttler';
+import { CacheModule } from './common/cache/cache.module';
 import { CommonAuthModule } from './common/auth/common-auth.module';
 import { EnvironmentVariables, validateEnv } from './common/config/env.validation';
 import { PrismaModule } from './common/database/prisma.module';
@@ -53,6 +54,7 @@ import { UsersModule } from './modules/users/users.module';
 
     // Shared, global
     PrismaModule,
+    CacheModule,
     CommonAuthModule,
     EventsModule,
     MailModule,

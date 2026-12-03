@@ -146,4 +146,4 @@ Seed for the tests: `admin`, `instr_a` (listed on Course A), `instr_b` (not list
 | T30 | 6 | `PATCH /submissions/:id/grade {"score": 999}` | instr_a | 400 |
 | T31 | 7 | `PATCH /notifications/:stu_1-ntf/read` | stu_2 | 404 |
 
-Implementation: Jest + Supertest e2e in `backend/test/rbac.e2e-spec.ts`, one `describe` per week, run in CI against the docker-compose Postgres. A failing RBAC test blocks the merge.
+Implementation: `backend/test/rbac.int-spec.ts` (`npm run test:int`). Was planned as `backend/test/rbac.e2e-spec.ts`, one `describe` per week, run in CI against the docker-compose Postgres. A failing RBAC test blocks the merge.

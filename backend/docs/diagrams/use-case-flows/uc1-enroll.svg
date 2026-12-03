@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440" role="img" aria-label="UC1 · Ghi danh khóa học"><defs>
+<marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3e4c59"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#3e4c59" stroke-width="1.8"/></marker>
+</defs>
+<rect width="2560" height="1440" fill="#ffffff"/>
+<text x="60" y="74" fill="#1f2933" font-size="48" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">UC1 · Ghi danh khóa học</text>
+<text x="60" y="118" fill="#52606d" font-size="28" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Học viên bấm "Ghi danh" trên trang khóa học</text>
+<rect x="416.75" y="150" width="1056.5" height="1210" rx="16" fill="#eef4fd" stroke="#9db7e0" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="945" y="1346" fill="#3c64a8" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">BACKEND · NestJS API</text>
+<rect x="87.25" y="172" width="325.5" height="104" rx="10" fill="#ffe6cc" stroke="#d79b00" stroke-width="2.5"/>
+<text x="250" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Học viên</text>
+<text x="250" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">React</text>
+<line x1="250" y1="276" x2="250" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="434.75" y="172" width="325.5" height="104" rx="10" fill="#dae8fc" stroke="#4a72b0" stroke-width="2.5"/>
+<text x="597.5" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Guard</text>
+<text x="597.5" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">JWT · vai trò · rate limit</text>
+<line x1="597.5" y1="276" x2="597.5" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="782.25" y="172" width="325.5" height="104" rx="10" fill="#dae8fc" stroke="#4a72b0" stroke-width="2.5"/>
+<text x="945" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Enrollments</text>
+<text x="945" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">module ghi danh</text>
+<line x1="945" y1="276" x2="945" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1129.75" y="172" width="325.5" height="104" rx="10" fill="#dae8fc" stroke="#4a72b0" stroke-width="2.5"/>
+<text x="1292.5" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">AccessPolicy</text>
+<text x="1292.5" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">luật truy cập chung</text>
+<line x1="1292.5" y1="276" x2="1292.5" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="1477.25" y="172" width="325.5" height="104" rx="10" fill="#d5e8d4" stroke="#5f9a4c" stroke-width="2.5"/>
+<text x="1640" y="215" fill="#1f2933" font-size="28" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">PostgreSQL</text>
+<text x="1640" y="252" fill="#52606d" font-size="25" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">Cloud SQL</text>
+<line x1="1640" y1="276" x2="1640" y2="1312" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="6 8"/>
+<circle cx="80" cy="330" r="22" fill="#2f4f86"/>
+<text x="80" y="339" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">1</text>
+<line x1="250" y1="338" x2="593.5" y2="338" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="258.28" y="300" width="330.94" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="423.75" y="324" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">POST /courses/12/enroll</text>
+<circle cx="80" cy="432" r="22" fill="#2f4f86"/>
+<text x="80" y="441" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">2</text>
+<path d="M597.5 410 h52 v34 h-48" fill="none" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="658.5" y="378" width="358.5" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="665.5" y="402" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Token hợp lệ? Là Student?</text>
+<rect x="658.5" y="410" width="248.26000000000002" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="665.5" y="434" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Dưới 10 lần/phút?</text>
+<circle cx="80" cy="514" r="22" fill="#2f4f86"/>
+<text x="80" y="523" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">3</text>
+<line x1="597.5" y1="522" x2="941" y2="522" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="633.34" y="484" width="275.82" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="771.25" y="508" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">dữ liệu đã kiểm tra</text>
+<circle cx="80" cy="584" r="22" fill="#2f4f86"/>
+<text x="80" y="593" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">4</text>
+<line x1="945" y1="592" x2="1636" y2="592" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1078.8" y="554" width="427.40000000000003" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="578" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">đọc khóa học + lần ghi danh cũ</text>
+<circle cx="80" cy="654" r="22" fill="#2f4f86"/>
+<text x="80" y="663" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">5</text>
+<path d="M945 632 h52 v34 h-48" fill="none" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1006" y="632" width="523.86" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1013" y="656" fill="#9b3b37" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">đã ghi danh → 409 · bị đình chỉ → 403</text>
+<circle cx="80" cy="736" r="22" fill="#2f4f86"/>
+<text x="80" y="745" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">6</text>
+<line x1="945" y1="744" x2="1288.5" y2="744" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="987.73" y="706" width="262.04" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1118.75" y="730" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">kiểm tra điều kiện</text>
+<circle cx="80" cy="870" r="22" fill="#2f4f86"/>
+<text x="80" y="879" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">7</text>
+<path d="M1292.5 848 h52 v34 h-48" fill="none" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1353.5" y="784" width="413.62" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1360.5" y="808" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Đã công bố? Còn hạn ghi danh?</text>
+<rect x="1353.5" y="816" width="358.5" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1360.5" y="840" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Học xong khóa tiên quyết?</text>
+<rect x="1353.5" y="848" width="330.94" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1360.5" y="872" fill="#1f2933" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Đúng mật khẩu khóa học?</text>
+<circle cx="80" cy="952" r="22" fill="#2f4f86"/>
+<text x="80" y="961" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">8</text>
+<line x1="1292.5" y1="960" x2="949" y2="960" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<rect x="946.39" y="922" width="344.72" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1118.75" y="946" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">hợp lệ (sai → 422 / 403)</text>
+<circle cx="80" cy="1054" r="22" fill="#2f4f86"/>
+<text x="80" y="1063" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">9</text>
+<line x1="945" y1="1062" x2="1636" y2="1062" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<rect x="1077.1464" y="992" width="430.70720000000006" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="1016" fill="#1f2933" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">TRANSACTION: ghi danh Active</text>
+<rect x="1077.1464" y="1024" width="430.70720000000006" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="1292.5" y="1048" fill="#1f2933" font-size="26" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">+ sự kiện ENROLLMENT_CREATED</text>
+<circle cx="80" cy="1124" r="22" fill="#2f4f86"/>
+<text x="80" y="1133" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">10</text>
+<line x1="945" y1="1132" x2="254" y2="1132" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<rect x="473.37" y="1094" width="248.26000000000002" height="36" fill="#ffffff" opacity="0.92"/>
+<text x="597.5" y="1118" fill="#1f2933" font-size="26" font-weight="400" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">201 · đã ghi danh</text>
+<rect x="1866" y="150" width="640" height="1202" rx="18" fill="#f7f9fc" stroke="#c4d1e3" stroke-width="2"/>
+<text x="1898" y="206" fill="#2f4f86" font-size="36" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Backend làm gì?</text>
+<circle cx="1916" cy="259" r="20" fill="#2f4f86"/>
+<text x="1916" y="268" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">1</text>
+<text x="1952" y="268" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Xác thực và phân quyền</text>
+<text x="1952" y="306" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Chỉ Student đã đăng nhập mới được ghi</text>
+<text x="1952" y="339" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">danh; có giới hạn số lần gọi.</text>
+<circle cx="1916" cy="393" r="20" fill="#2f4f86"/>
+<text x="1916" y="402" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">2</text>
+<text x="1952" y="402" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Một nơi giữ luật</text>
+<text x="1952" y="440" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">AccessPolicy kiểm tra hạn ghi danh, khóa</text>
+<text x="1952" y="473" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">tiên quyết và mật khẩu, mọi module dùng</text>
+<text x="1952" y="506" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">chung.</text>
+<circle cx="1916" cy="560" r="20" fill="#2f4f86"/>
+<text x="1916" y="569" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">3</text>
+<text x="1952" y="569" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Ghi dữ liệu an toàn</text>
+<text x="1952" y="607" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Ghi danh và sự kiện lưu trong cùng một</text>
+<text x="1952" y="640" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">transaction. Bấm hai lần cũng không tạo</text>
+<text x="1952" y="673" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">hai bản ghi.</text>
+<circle cx="1916" cy="727" r="20" fill="#2f4f86"/>
+<text x="1916" y="736" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif">4</text>
+<text x="1952" y="736" fill="#1f2933" font-size="28" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Lỗi rõ ràng</text>
+<text x="1952" y="774" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">409 đã ghi danh, 422 sai điều kiện, 403</text>
+<text x="1952" y="807" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">sai mật khẩu. Frontend đổi mã lỗi thành</text>
+<text x="1952" y="840" fill="#334e68" font-size="26" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">câu tiếng Việt.</text>
+<line x1="60" y1="1394" x2="104" y2="1394" stroke="#3e4c59" stroke-width="2.5" marker-end="url(#solid)"/>
+<text x="118" y="1403" fill="#52606d" font-size="25" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">yêu cầu</text>
+<line x1="230" y1="1394" x2="274" y2="1394" stroke="#3e4c59" stroke-width="2.5" stroke-dasharray="10 8" marker-end="url(#open)"/>
+<text x="288" y="1403" fill="#52606d" font-size="25" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">phản hồi</text>
+<text x="420" y="1403" fill="#52606d" font-size="25" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Sau đó, sự kiện tạo thông báo chào mừng nếu khóa học có lời chào.</text>
+</svg>

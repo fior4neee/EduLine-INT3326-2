@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMinSize, IsBoolean, IsIn, IsInt, IsOptional, IsString, Length, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { PublicIdArray } from '../../../common/ids/public-id.pipes';
 import { Trim } from '../../../common/validation/transforms';
 
 export class CreateModuleDto {
@@ -7,6 +8,62 @@ export class CreateModuleDto {
   @IsString()
   @Length(1, 200)
   title: string;
+}
+
+export class UpdateModuleDto {
+  @Trim()
+  @IsString()
+  @Length(1, 200)
+  title: string;
+}
+
+// Every field is optional; omitted fields keep their value. The slug never
+// changes, so links to the lesson keep working after a rename.
+export class UpdateLessonDto {
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @Length(1, 200)
+  title?: string;
+
+  // Text lessons only. null empties the lesson.
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @IsString()
+  @MaxLength(50_000)
+  textContent?: string | null;
+
+  // null = unknown.
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  estimatedDurationMinutes?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isPreview?: boolean;
+
+  // Move the lesson to another module of the same course (placed last there).
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  moduleId?: string;
+}
+
+// The new order: every module of the course (or every lesson of the module),
+// each exactly once, first to last.
+export class ReorderModulesDto {
+  @PublicIdArray('module', 500)
+  @ArrayMinSize(1)
+  orderedIds: number[];
+}
+
+export class ReorderLessonsDto {
+  @PublicIdArray('lesson', 500)
+  @ArrayMinSize(1)
+  orderedIds: number[];
 }
 
 // Quiz and Assignment lessons are created with their quiz/assignment (week 6).

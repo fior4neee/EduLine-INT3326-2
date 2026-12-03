@@ -203,3 +203,29 @@ export interface AdminCourseQuery {
 export async function listAdminCourses(query: AdminCourseQuery): Promise<Paginated<Course>> {
   return (await api.get<Paginated<Course>>('/admin/courses', { params: query })).data;
 }
+
+export async function updateModule(moduleId: string, title: string) {
+  return (await api.patch(`/modules/${moduleId}`, { title })).data;
+}
+
+// The full list in the new order (backend: 422 ORDER_MISMATCH otherwise).
+export async function reorderModules(courseId: string, orderedIds: string[]) {
+  return (await api.patch(`/courses/${courseId}/modules/reorder`, { orderedIds })).data;
+}
+
+export async function reorderLessons(moduleId: string, orderedIds: string[]) {
+  return (await api.patch(`/modules/${moduleId}/lessons/reorder`, { orderedIds })).data;
+}
+
+export interface LessonUpdate {
+  title?: string;
+  textContent?: string | null;
+  estimatedDurationMinutes?: number | null;
+  isPreview?: boolean;
+  // Move to another module of the same course (placed last).
+  moduleId?: string;
+}
+
+export async function updateLesson(lessonId: string, input: LessonUpdate) {
+  return (await api.patch(`/lessons/${lessonId}`, input)).data;
+}
