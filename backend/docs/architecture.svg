@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1060" viewBox="0 0 2200 1060"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10 0L0 5L10 10z" fill="#444"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#444" stroke-width="1.4"/></marker></defs><rect width="2200" height="1060" fill="#ffffff"/><text x="20.0" y="38.0" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222" text-anchor="start">EduLine architecture (current code; dashed = planned or optional, not running)</text>
+<rect x="16" y="56" width="1740" height="128" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="146.0" y="78.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">Users</text>
+<rect x="520" y="82" width="700" height="86" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="870.0" y="113.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Browser · React 19 + Vite SPA</text>
+<text x="870.0" y="135.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">Student · Instructor · Admin</text>
+<text x="870.0" y="153.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">demo: SPA served by Vite on a laptop (npm run dev:cloud)</text>
+<rect x="16" y="200" width="1740" height="108" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="146.0" y="222.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">Edge</text>
+<rect x="1000" y="222" width="730" height="72" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1365.0" y="254.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Planned edge (Terraform in infrastructure/edge)</text>
+<text x="1365.0" y="276.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">HTTPS LB + Cloud CDN signed URLs + Cloud Armor + Cloud DNS + bucket &quot;web&quot;; waits for a domain</text>
+<rect x="16" y="324" width="1740" height="196" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="146.0" y="346.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">Compute · Cloud Run · asia-southeast1</text>
+<rect x="360" y="362" width="640" height="140" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="680.0" y="402.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud Run &quot;api&quot;  (sa-api)</text>
+<text x="680.0" y="424.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">NestJS modular monolith · /api/v1/*</text>
+<text x="680.0" y="442.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">public · min 0 / max 3 instances · concurrency 80</text>
+<text x="680.0" y="460.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">auth · courses · content · quizzes · assignments · notifications</text>
+<text x="680.0" y="478.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">analytics · AI tutor · outbox processor (every 2 s)</text>
+<rect x="1140" y="362" width="560" height="140" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="1420.0" y="402.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud Run &quot;worker&quot;  (sa-worker)</text>
+<text x="1420.0" y="424.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">private: only sa-pubsub-push may invoke</text>
+<text x="1420.0" y="442.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">max 1 · concurrency 5 · timeout 60 s</text>
+<text x="1420.0" y="460.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">writes Notification rows</text>
+<text x="1420.0" y="478.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">sends password-reset email (SMTP)</text>
+<rect x="16" y="560" width="1740" height="290" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="146.0" y="582.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">Data &amp; async · GCP</text>
+<rect x="40" y="600" width="250" height="112" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="165.0" y="635.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud Storage</text>
+<text x="165.0" y="657.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">eduline-media</text>
+<text x="165.0" y="675.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">eduline-submissions</text>
+<text x="165.0" y="693.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">private · V4 signed URLs</text>
+<rect x="320" y="600" width="270" height="112" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="455.0" y="635.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud Scheduler</text>
+<text x="455.0" y="657.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">outbox-flush · every minute</text>
+<text x="455.0" y="675.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">assignment-reminders · 15 min</text>
+<text x="455.0" y="693.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">tutor-reindex · hourly</text>
+<rect x="650" y="600" width="270" height="112" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="785.0" y="634.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Cloud SQL &quot;eduline-db&quot;</text>
+<text x="785.0" y="656.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">PostgreSQL 16 + pgvector</text>
+<text x="785.0" y="674.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">db-f1-micro · 10 GB · no HA</text>
+<text x="785.0" y="692.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">22 tables incl. outbox_events</text>
+<rect x="950" y="600" width="300" height="112" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1100.0" y="635.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Secret Manager</text>
+<text x="1100.0" y="657.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">database-url · jwt-secret</text>
+<text x="1100.0" y="675.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">internal-api-token · deepseek-api-key</text>
+<text x="1100.0" y="693.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">hf-token · smtp-password</text>
+<rect x="1280" y="600" width="250" height="112" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1405.0" y="635.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Pub/Sub</text>
+<text x="1405.0" y="657.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">topic notifications</text>
+<text x="1405.0" y="675.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">push (OIDC) → worker</text>
+<text x="1405.0" y="693.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">5 failed tries → DLQ</text>
+<rect x="40" y="752" width="400" height="80" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="240.0" y="779.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Memorystore Redis (optional cache)</text>
+<text x="240.0" y="801.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">not created; on Cloud Run CACHE_DRIVER=off</text>
+<text x="240.0" y="819.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">CACHE_DRIVER=redis + REDIS_URL switch it on</text>
+<rect x="16" y="866" width="1740" height="160" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="146.0" y="888.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">External services</text>
+<rect x="160" y="912" width="360" height="90" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="340.0" y="954.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">DeepSeek API</text>
+<text x="340.0" y="976.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">AI tutor answers (JSON output)</text>
+<rect x="700" y="912" width="420" height="90" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="910.0" y="953.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Hugging Face Inference (optional)</text>
+<text x="910.0" y="975.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">embeddings; keyword search when missing</text>
+<rect x="1450" y="912" width="290" height="90" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="1595.0" y="954.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">SMTP server</text>
+<text x="1595.0" y="976.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">password-reset email</text>
+<rect x="1790" y="56" width="395" height="970" rx="6" fill="#fafafa" stroke="#bbbbbb" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1920.0" y="78.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#555" text-anchor="start">CI/CD &amp; ops</text>
+<rect x="1820" y="100" width="335" height="96" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1987.5" y="136.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">GitHub Actions</text>
+<text x="1987.5" y="158.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">CI only: lint · test · build</text>
+<text x="1987.5" y="176.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">Postgres + pgvector service</text>
+<rect x="1820" y="250" width="335" height="96" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1987.5" y="285.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Cloud Build (sa-build)</text>
+<text x="1987.5" y="307.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">gcloud run deploy --source</text>
+<text x="1987.5" y="325.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">started from a developer machine</text>
+<rect x="1820" y="400" width="335" height="96" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1987.5" y="436.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Artifact Registry</text>
+<text x="1987.5" y="458.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">cloud-run-source-deploy</text>
+<text x="1987.5" y="476.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">api + worker images</text>
+<rect x="1820" y="912" width="335" height="90" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1987.5" y="953.5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#222" text-anchor="middle">Cloud Logging + Monitoring</text>
+<text x="1987.5" y="975.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">logs and metrics of api, worker</text>
+<path d="M640.0 168.0 L640.0 362.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="570.5" y="240.5" width="138.9" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="640.0" y="254.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">1 · HTTPS /api/v1/*</text>
+<rect x="591.2" y="257.5" width="97.6" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="640.0" y="271.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">(run.app URL)</text>
+<path d="M1100.0 168.0 L1100.0 222.0" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="1071.9" y="185.5" width="56.2" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1100.0" y="199.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">planned</text>
+<path d="M520.0 125.0 L110.0 125.0 L110.0 600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="61.2" y="390.5" width="97.6" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="110.0" y="404.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">2 · PUT / GET</text>
+<rect x="71.5" y="407.5" width="76.9" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="110.0" y="421.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">signed URL</text>
+<rect x="37.1" y="424.5" width="145.8" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="110.0" y="438.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">(bytes skip the api)</text>
+<path d="M360.0 470.0 L220.0 470.0 L220.0 600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="201.2" y="505.5" width="97.6" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="250.0" y="519.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">3 · sign URL,</text>
+<rect x="204.7" y="522.5" width="90.7" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="250.0" y="536.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">stat, delete</text>
+<path d="M455.0 600.0 L455.0 502.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="382.1" y="535.5" width="145.8" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="455.0" y="549.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">4 · POST /internal/*</text>
+<rect x="395.9" y="552.5" width="118.2" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="455.0" y="566.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">X-Internal-Token</text>
+<path d="M785.0 502.0 L785.0 600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="715.5" y="540.5" width="138.9" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="785.0" y="554.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">5 · SQL (connector)</text>
+<path d="M975.0 502.0 L975.0 600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="933.1" y="570.5" width="83.8" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="975.0" y="584.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">6 · secrets</text>
+<path d="M1000.0 480.0 L1070.0 480.0 L1070.0 560.0 L1340.0 560.0 L1340.0 600.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1119.9" y="550.5" width="180.2" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1210.0" y="564.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">7 · publish outbox events</text>
+<path d="M1440.0 600.0 L1440.0 502.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1384.3" y="540.5" width="111.4" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1440.0" y="554.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">8 · push (OIDC)</text>
+<path d="M1580.0 502.0 L1580.0 740.0 L850.0 740.0 L850.0 712.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1113.3" y="730.5" width="173.4" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1200.0" y="744.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">9 · INSERT notifications</text>
+<path d="M1660.0 502.0 L1660.0 912.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1625.0" y="790.5" width="70.0" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1660.0" y="804.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">10 · SMTP</text>
+<path d="M615.0 502.0 L615.0 880.0 L340.0 880.0 L340.0 912.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="373.7" y="870.5" width="152.7" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="450.0" y="884.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">11 · chat completions</text>
+<path d="M615.0 880.0 L900.0 880.0 L900.0 912.0" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="714.3" y="870.5" width="111.4" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="770.0" y="884.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">12 · embeddings</text>
+<path d="M1987.0 196.0 L1987.0 250.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1962.3" y="213.5" width="49.3" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1987.0" y="227.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">source</text>
+<path d="M1987.0 346.0 L1987.0 400.0" fill="none" stroke="#444" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1965.8" y="363.5" width="42.5" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1987.0" y="377.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">image</text>
+<path d="M1820.0 448.0 L1700.0 448.0" fill="none" stroke="#444" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<rect x="1735.3" y="420.5" width="49.3" height="19" fill="#ffffff" opacity="0.92"/>
+<text x="1760.0" y="434.5" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">deploy</text></svg>

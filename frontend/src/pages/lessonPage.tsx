@@ -191,6 +191,10 @@ export default function LessonPage() {
             />
           )}
 
+          {/* A video lesson's text, when it has any: notes and the video's credit line. */}
+          {lesson.type === "Video" && lesson.textContent && (
+            <p className="mt-4 whitespace-pre-line text-sm text-slate-500">{lesson.textContent}</p>
+          )}
           {lesson.type === "Text" && (
             <article className="whitespace-pre-wrap rounded-2xl border border-slate-200 bg-white p-6 leading-8 text-slate-800">
               {lesson.textContent || "Bài học chưa có nội dung."}

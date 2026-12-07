@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1120" viewBox="0 0 1760 1120"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10 0L0 5L10 10z" fill="#444"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#444" stroke-width="1.4"/></marker></defs><rect width="1760" height="1120" fill="#ffffff"/><text x="20.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222" text-anchor="start">Sequence 4 · Instructor grades a submission → the student is notified (transactional outbox + Pub/Sub push)</text>
+<path d="M163.3 150 L163.3 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="38.33333333333334" y="80" width="250" height="70" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="163.3" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Instructor</text>
+<text x="163.3" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">browser</text>
+<path d="M450.0 150 L450.0 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="325.0" y="80" width="250" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="450.0" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">api</text>
+<text x="450.0" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">Cloud Run</text>
+<path d="M736.7 150 L736.7 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="611.6666666666667" y="80" width="250" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="736.7" y="121.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud SQL</text>
+<path d="M1023.3 150 L1023.3 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="898.3333333333334" y="80" width="250" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1023.3" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Pub/Sub</text>
+<text x="1023.3" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">notifications</text>
+<path d="M1310.0 150 L1310.0 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1185.0" y="80" width="250" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="1310.0" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">worker</text>
+<text x="1310.0" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">Cloud Run (private)</text>
+<path d="M1596.7 150 L1596.7 1105" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1471.6666666666667" y="80" width="250" height="70" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1596.7" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Student</text>
+<text x="1596.7" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">browser</text>
+<rect x="84.8" y="183.0" width="443.8" height="17" fill="#ffffff"/>
+<text x="306.7" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">1. PATCH /api/v1/submissions/sub_15/grade {score, feedback}</text>
+<path d="M163.3 204.0 L450.0 204.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="256.4" y="229.0" width="673.8" height="17" fill="#ffffff"/>
+<text x="593.3" y="242.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">2. BEGIN; UPDATE submissions SET status=&#x27;Graded&#x27;, score, feedback, graded_by_id, graded_at</text>
+<rect x="412.3" y="247.0" width="362.2" height="17" fill="#ffffff"/>
+<text x="593.3" y="260.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">INSERT outbox_events (ASSIGNMENT_GRADED); COMMIT</text>
+<path d="M450.0 268.0 L736.7 268.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="240.6" y="293.0" width="132.1" height="17" fill="#ffffff"/>
+<text x="306.7" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">3. 200 submission</text>
+<path d="M450.0 314.0 L163.3 314.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="214.75333333333333" y="336" width="757.1600000000001" height="32" rx="0" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="226.8" y="357.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">Outbox processor in the api, every 2 s (Cloud Scheduler outbox-flush every minute as a safety net)</text>
+<rect x="367.7" y="391.0" width="451.2" height="17" fill="#ffffff"/>
+<text x="593.3" y="404.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">4. BEGIN; SELECT unpublished events … FOR UPDATE SKIP LOCKED</text>
+<path d="M450.0 412.0 L736.7 412.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="629.8" y="437.0" width="213.8" height="17" fill="#ffffff"/>
+<text x="736.7" y="450.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">5. publish ASSIGNMENT_GRADED</text>
+<path d="M450.0 458.0 L1023.3 458.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="412.3" y="483.0" width="362.2" height="17" fill="#ffffff"/>
+<text x="593.3" y="496.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">6. UPDATE outbox_events SET published_at; COMMIT</text>
+<path d="M450.0 504.0 L736.7 504.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="918.8" y="529.0" width="495.7" height="17" fill="#ffffff"/>
+<text x="1166.7" y="542.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">7. POST /pubsub/notifications with an OIDC token of sa-pubsub-push</text>
+<rect x="948.5" y="547.0" width="436.4" height="17" fill="#ffffff"/>
+<text x="1166.7" y="560.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">(Cloud Run checks it: only sa-pubsub-push has run.invoker)</text>
+<path d="M1023.3 568.0 L1310.0 568.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M1310.0 590.0 L1350.0 590.0 L1350.0 620.0 L1310.0 620.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1359.0" y="591.0" width="428.9" height="17" fill="#ffffff"/>
+<text x="1362.0" y="604.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">8. parse and validate the event (bad message → 400 / 422)</text>
+<rect x="875.6" y="647.0" width="295.4" height="17" fill="#ffffff"/>
+<text x="1023.3" y="660.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">9. INSERT notifications for the student</text>
+<rect x="831.1" y="665.0" width="384.4" height="17" fill="#ffffff"/>
+<text x="1023.3" y="678.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">(skip duplicates on source_event_id + recipient_id)</text>
+<path d="M1310.0 686.0 L736.7 686.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="1115.4" y="745.0" width="102.5" height="17" fill="#ffffff"/>
+<text x="1166.7" y="758.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">10. 204 (ack)</text>
+<path d="M1310.0 766.0 L1023.3 766.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="789.0" y="825.0" width="755.4" height="17" fill="#ffffff"/>
+<text x="1166.7" y="838.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">11. 400 / 422 / 503 (not acked) → redelivery, backoff 10 s … 600 s; after 5 tries → notifications-dlq</text>
+<path d="M1310.0 846.0 L1023.3 846.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="30" y="708" width="1700" height="164" fill="none" stroke="#888" stroke-width="1.3"/>
+<path d="M30 708 L143.32 708 L143.32 726 L133.32 734 L30 734 Z" fill="#eeeeee" stroke="#888" stroke-width="1.3"/>
+<text x="40.0" y="727.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#222" text-anchor="start">alt  stored</text>
+<path d="M30 788 L1730 788" stroke="#888" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="40.0" y="808.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#333" text-anchor="start">[error]</text>
+<rect x="775.5" y="885.0" width="495.7" height="17" fill="#ffffff"/>
+<text x="1023.3" y="898.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">12. GET /api/v1/notifications/unread-count (bell polls every 30 s)</text>
+<path d="M1596.7 906.0 L450.0 906.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="479.0" y="931.0" width="228.6" height="17" fill="#ffffff"/>
+<text x="593.3" y="944.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">13. COUNT unread notifications</text>
+<path d="M450.0 952.0 L736.7 952.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="838.5" y="977.0" width="369.6" height="17" fill="#ffffff"/>
+<text x="1023.3" y="990.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">14. 200 {count: 1} → the bell shows the new grade</text>
+<path d="M450.0 998.0 L1596.7 998.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="53.33333333333334" y="1020" width="1653.3333333333335" height="50" rx="0" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="65.3" y="1041.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">Email is not sent for grades. The worker sends email only for EMAIL_REQUESTED (password reset), through SMTP.</text>
+<text x="65.3" y="1059.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">Measured locally: event to stored notification p95 = 1.61 s (target &lt; 10 s).</text></svg>

@@ -1,0 +1,501 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2290" height="1491" viewBox="0 0 2290 1491"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10 0L0 5L10 10z" fill="#444"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#444" stroke-width="1.4"/></marker></defs><rect width="2290" height="1491" fill="#ffffff"/><text x="30.0" y="90.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Identity &amp; access</text>
+<rect x="30" y="102" width="420" height="285" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.6"/>
+<path d="M30 106 Q30 102 34 102 L446 102 Q450 102 450 106 L450 132 L30 132 Z" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="40.0" y="123.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">users</text>
+<text x="440.0" y="123.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">User</text>
+<text x="38.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="82.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="440.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="38.0" y="169.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="82.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">username</text>
+<text x="440.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">first_name</text>
+<text x="440.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">last_name</text>
+<text x="440.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="38.0" y="226.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="82.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">email</text>
+<text x="440.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">account_type</text>
+<text x="440.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">AccountType</text>
+<text x="82.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">password_hash</text>
+<text x="440.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">description</text>
+<text x="440.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="82.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">is_verified</text>
+<text x="440.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="82.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">instructor_request_status</text>
+<text x="440.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">InstructorRequestStatus?</text>
+<text x="82.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">instructor_requested_at</text>
+<text x="440.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="82.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="440.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="82.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">updated_at</text>
+<text x="440.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="30" y="413" width="420" height="171" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.6"/>
+<path d="M30 417 Q30 413 34 413 L446 413 Q450 413 450 417 L450 443 L30 443 Z" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="40.0" y="434.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">refresh_tokens</text>
+<text x="440.0" y="434.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">RefreshToken</text>
+<text x="38.0" y="461.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="82.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="440.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="38.0" y="480.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="82.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">user_id</text>
+<text x="440.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="38.0" y="499.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="82.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">token_hash</text>
+<text x="440.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">family_id</text>
+<text x="440.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="537.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">expires_at</text>
+<text x="440.0" y="537.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="82.0" y="556.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">revoked_at</text>
+<text x="440.0" y="556.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="82.0" y="575.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="440.0" y="575.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="30" y="610" width="420" height="152" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.6"/>
+<path d="M30 614 Q30 610 34 610 L446 610 Q450 610 450 614 L450 640 L30 640 Z" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="40.0" y="631.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">password_reset_tokens</text>
+<text x="440.0" y="631.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">PasswordResetToken</text>
+<text x="38.0" y="658.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="82.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="440.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="38.0" y="677.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="82.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">user_id</text>
+<text x="440.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="38.0" y="696.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="82.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">token_hash</text>
+<text x="440.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="82.0" y="715.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">expires_at</text>
+<text x="440.0" y="715.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="82.0" y="734.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">used_at</text>
+<text x="440.0" y="734.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="82.0" y="753.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="440.0" y="753.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="30" y="788" width="420" height="95" rx="4" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.6"/>
+<path d="M30 792 Q30 788 34 788 L446 788 Q450 788 450 792 L450 818 L30 818 Z" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="40.0" y="809.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">tutor_usage</text>
+<text x="440.0" y="809.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">TutorUsage</text>
+<text x="38.0" y="836.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="82.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">user_id</text>
+<text x="440.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="38.0" y="855.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="82.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">day</text>
+<text x="440.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="82.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">count</text>
+<text x="440.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="480.0" y="90.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Catalog &amp; enrollment</text>
+<rect x="480" y="102" width="420" height="323" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.6"/>
+<path d="M480 106 Q480 102 484 102 L896 102 Q900 102 900 106 L900 132 L480 132 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="490.0" y="123.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">courses</text>
+<text x="890.0" y="123.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Course</text>
+<text x="488.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="532.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="890.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="532.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="890.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="488.0" y="188.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="532.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">slug</text>
+<text x="890.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="532.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">short_summary</text>
+<text x="890.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="532.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">difficulty_level</text>
+<text x="890.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">DifficultyLevel</text>
+<text x="532.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">visibility</text>
+<text x="890.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">CourseVisibility</text>
+<text x="532.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">access_password_hash</text>
+<text x="890.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="532.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">enrollment_opens_at</text>
+<text x="890.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="532.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">enrollment_closes_at</text>
+<text x="890.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="532.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">has_certificate</text>
+<text x="890.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="532.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">category</text>
+<text x="890.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="532.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">thumbnail_url</text>
+<text x="890.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="532.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">welcome_message</text>
+<text x="890.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="532.0" y="397.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="890.0" y="397.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="532.0" y="416.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">updated_at</text>
+<text x="890.0" y="416.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="480" y="451" width="420" height="76" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.6"/>
+<path d="M480 455 Q480 451 484 451 L896 451 Q900 451 900 455 L900 481 L480 481 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="490.0" y="472.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">course_instructors</text>
+<text x="890.0" y="472.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">CourseInstructor</text>
+<text x="488.0" y="499.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">course_id</text>
+<text x="890.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="488.0" y="518.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">instructor_id</text>
+<text x="890.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<rect x="480" y="553" width="420" height="76" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.6"/>
+<path d="M480 557 Q480 553 484 553 L896 553 Q900 553 900 557 L900 583 L480 583 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="490.0" y="574.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">course_prerequisites</text>
+<text x="890.0" y="574.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">CoursePrerequisite</text>
+<text x="488.0" y="601.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">course_id</text>
+<text x="890.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="488.0" y="620.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">prerequisite_course_id</text>
+<text x="890.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<rect x="480" y="655" width="420" height="171" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.6"/>
+<path d="M480 659 Q480 655 484 655 L896 655 Q900 655 900 659 L900 685 L480 685 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="490.0" y="676.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">enrollments</text>
+<text x="890.0" y="676.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Enrollment</text>
+<text x="488.0" y="703.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="532.0" y="703.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="890.0" y="703.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="488.0" y="722.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="532.0" y="722.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">user_id</text>
+<text x="890.0" y="722.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="488.0" y="741.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="532.0" y="741.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="890.0" y="741.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="532.0" y="760.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">status</text>
+<text x="890.0" y="760.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">EnrollmentStatus</text>
+<text x="532.0" y="779.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">times_enrolled</text>
+<text x="890.0" y="779.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="532.0" y="798.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">completed_at</text>
+<text x="890.0" y="798.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="532.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">enrolled_at</text>
+<text x="890.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="480" y="852" width="420" height="133" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.6"/>
+<path d="M480 856 Q480 852 484 852 L896 852 Q900 852 900 856 L900 882 L480 882 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="490.0" y="873.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">notification_subscriptions</text>
+<text x="890.0" y="873.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">NotificationSubscription</text>
+<text x="488.0" y="900.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="900.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">user_id</text>
+<text x="890.0" y="900.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="488.0" y="919.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="532.0" y="919.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">course_id</text>
+<text x="890.0" y="919.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="532.0" y="938.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">status</text>
+<text x="890.0" y="938.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">NotificationPermission</text>
+<text x="532.0" y="957.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="890.0" y="957.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="532.0" y="976.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">updated_at</text>
+<text x="890.0" y="976.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="930.0" y="90.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Content &amp; progress</text>
+<rect x="930" y="102" width="420" height="114" rx="4" fill="#ffffff" stroke="#d79b00" stroke-width="1.6"/>
+<path d="M930 106 Q930 102 934 102 L1346 102 Q1350 102 1350 106 L1350 132 L930 132 Z" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="940.0" y="123.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">modules</text>
+<text x="1340.0" y="123.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Module</text>
+<text x="938.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="982.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1340.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="938.0" y="169.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="982.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="1340.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="982.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="1340.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">sort_order</text>
+<text x="1340.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<rect x="930" y="242" width="420" height="266" rx="4" fill="#ffffff" stroke="#d79b00" stroke-width="1.6"/>
+<path d="M930 246 Q930 242 934 242 L1346 242 Q1350 242 1350 246 L1350 272 L930 272 Z" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="940.0" y="263.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">lessons</text>
+<text x="1340.0" y="263.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Lesson</text>
+<text x="938.0" y="290.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="982.0" y="290.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1340.0" y="290.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="938.0" y="309.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="982.0" y="309.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">module_id</text>
+<text x="1340.0" y="309.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ modules</text>
+<text x="938.0" y="328.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="982.0" y="328.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="1340.0" y="328.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="982.0" y="347.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="1340.0" y="347.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="938.0" y="366.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="982.0" y="366.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">slug</text>
+<text x="1340.0" y="366.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="385.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">type</text>
+<text x="1340.0" y="385.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">LessonType</text>
+<text x="982.0" y="404.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">sort_order</text>
+<text x="1340.0" y="404.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="982.0" y="423.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">estimated_duration_minutes</text>
+<text x="1340.0" y="423.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="982.0" y="442.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">is_preview</text>
+<text x="1340.0" y="442.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="982.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">text_content</text>
+<text x="1340.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="982.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">video_key</text>
+<text x="1340.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="982.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">resource_keys</text>
+<text x="1340.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String[]</text>
+<rect x="930" y="534" width="420" height="171" rx="4" fill="#ffffff" stroke="#d79b00" stroke-width="1.6"/>
+<path d="M930 538 Q930 534 934 534 L1346 534 Q1350 534 1350 538 L1350 564 L930 564 Z" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="940.0" y="555.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">lesson_progress</text>
+<text x="1340.0" y="555.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">LessonProgress</text>
+<text x="938.0" y="582.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="982.0" y="582.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">user_id</text>
+<text x="1340.0" y="582.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="938.0" y="601.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK FK</text>
+<text x="982.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">lesson_id</text>
+<text x="1340.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ lessons</text>
+<text x="938.0" y="620.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="982.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="1340.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="982.0" y="639.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">last_position_seconds</text>
+<text x="1340.0" y="639.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="982.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">percent</text>
+<text x="1340.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="982.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">completed_at</text>
+<text x="1340.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="982.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">updated_at</text>
+<text x="1340.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="930" y="731" width="420" height="209" rx="4" fill="#ffffff" stroke="#d79b00" stroke-width="1.6"/>
+<path d="M930 735 Q930 731 934 731 L1346 731 Q1350 731 1350 735 L1350 761 L930 761 Z" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="940.0" y="752.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">tutor_chunks</text>
+<text x="1340.0" y="752.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">TutorChunk</text>
+<text x="938.0" y="779.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="982.0" y="779.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1340.0" y="779.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="938.0" y="798.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="982.0" y="798.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">source_key</text>
+<text x="1340.0" y="798.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">kind</text>
+<text x="1340.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="1340.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="982.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="1340.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">content</text>
+<text x="1340.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="893.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">content_hash</text>
+<text x="1340.0" y="893.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="982.0" y="912.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">embedding</text>
+<text x="1340.0" y="912.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">vector</text>
+<text x="982.0" y="931.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">updated_at</text>
+<text x="1340.0" y="931.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="1380.0" y="90.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Quizzes</text>
+<rect x="1380" y="102" width="420" height="190" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.6"/>
+<path d="M1380 106 Q1380 102 1384 102 L1796 102 Q1800 102 1800 106 L1800 132 L1380 132 Z" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
+<text x="1390.0" y="123.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">quizzes</text>
+<text x="1790.0" y="123.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Quiz</text>
+<text x="1388.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1432.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1790.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1388.0" y="169.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">lesson_id</text>
+<text x="1790.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ lessons</text>
+<text x="1388.0" y="188.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="1790.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="1388.0" y="207.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">final_course_id</text>
+<text x="1790.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="1432.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="1790.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1432.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">passing_score_percentage</text>
+<text x="1790.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1432.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">time_limit_minutes</text>
+<text x="1790.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1432.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">max_attempts</text>
+<text x="1790.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<rect x="1380" y="318" width="420" height="171" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.6"/>
+<path d="M1380 322 Q1380 318 1384 318 L1796 318 Q1800 318 1800 322 L1800 348 L1380 348 Z" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
+<text x="1390.0" y="339.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">questions</text>
+<text x="1790.0" y="339.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Question</text>
+<text x="1388.0" y="366.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1432.0" y="366.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1790.0" y="366.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1388.0" y="385.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="385.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">quiz_id</text>
+<text x="1790.0" y="385.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ quizzes</text>
+<text x="1432.0" y="404.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">question_text</text>
+<text x="1790.0" y="404.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1432.0" y="423.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">options</text>
+<text x="1790.0" y="423.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String[]</text>
+<text x="1432.0" y="442.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">correct_option_index</text>
+<text x="1790.0" y="442.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1432.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">points</text>
+<text x="1790.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1432.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">sort_order</text>
+<text x="1790.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<rect x="1380" y="515" width="420" height="228" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.6"/>
+<path d="M1380 519 Q1380 515 1384 515 L1796 515 Q1800 515 1800 519 L1800 545 L1380 545 Z" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
+<text x="1390.0" y="536.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">quiz_attempts</text>
+<text x="1790.0" y="536.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">QuizAttempt</text>
+<text x="1388.0" y="563.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1432.0" y="563.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1790.0" y="563.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1388.0" y="582.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="582.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">quiz_id</text>
+<text x="1790.0" y="582.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ quizzes</text>
+<text x="1388.0" y="601.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">user_id</text>
+<text x="1790.0" y="601.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="1432.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">status</text>
+<text x="1790.0" y="620.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">AttemptStatus</text>
+<text x="1432.0" y="639.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">score</text>
+<text x="1790.0" y="639.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1432.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">max_score</text>
+<text x="1790.0" y="658.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1432.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">passed</text>
+<text x="1790.0" y="677.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean?</text>
+<text x="1432.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">started_at</text>
+<text x="1790.0" y="696.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="1432.0" y="715.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">expires_at</text>
+<text x="1790.0" y="715.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="1432.0" y="734.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">submitted_at</text>
+<text x="1790.0" y="734.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<rect x="1380" y="769" width="420" height="133" rx="4" fill="#ffffff" stroke="#9673a6" stroke-width="1.6"/>
+<path d="M1380 773 Q1380 769 1384 769 L1796 769 Q1800 769 1800 773 L1800 799 L1380 799 Z" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6"/>
+<text x="1390.0" y="790.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">attempt_answers</text>
+<text x="1790.0" y="790.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">AttemptAnswer</text>
+<text x="1388.0" y="817.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1432.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="1790.0" y="817.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1388.0" y="836.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">attempt_id</text>
+<text x="1790.0" y="836.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ quiz_attempts</text>
+<text x="1388.0" y="855.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1432.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">question_id</text>
+<text x="1790.0" y="855.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ questions</text>
+<text x="1432.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">selected_option_index</text>
+<text x="1790.0" y="874.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1432.0" y="893.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">points_awarded</text>
+<text x="1790.0" y="893.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1830.0" y="90.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Assignments</text>
+<rect x="1830" y="102" width="420" height="285" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.6"/>
+<path d="M1830 106 Q1830 102 1834 102 L2246 102 Q2250 102 2250 106 L2250 132 L1830 132 Z" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="1840.0" y="123.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">assignments</text>
+<text x="2240.0" y="123.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Assignment</text>
+<text x="1838.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1882.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="2240.0" y="150.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1838.0" y="169.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">lesson_id</text>
+<text x="2240.0" y="169.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ lessons</text>
+<text x="1838.0" y="188.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">course_id</text>
+<text x="2240.0" y="188.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ courses</text>
+<text x="1882.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="2240.0" y="207.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">instructions</text>
+<text x="2240.0" y="226.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">max_points</text>
+<text x="2240.0" y="245.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1882.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">submission_types</text>
+<text x="2240.0" y="264.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">SubmissionType[]</text>
+<text x="1882.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">allowed_extensions</text>
+<text x="2240.0" y="283.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String[]</text>
+<text x="1882.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">unlock_at</text>
+<text x="2240.0" y="302.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="1882.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">due_at</text>
+<text x="2240.0" y="321.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="1882.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">allow_late_submissions</text>
+<text x="2240.0" y="340.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="1882.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">attachment_keys</text>
+<text x="2240.0" y="359.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String[]</text>
+<text x="1882.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">published_at</text>
+<text x="2240.0" y="378.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<rect x="1830" y="413" width="420" height="323" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.6"/>
+<path d="M1830 417 Q1830 413 1834 413 L2246 413 Q2250 413 2250 417 L2250 443 L1830 443 Z" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="1840.0" y="434.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">submissions</text>
+<text x="2240.0" y="434.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Submission</text>
+<text x="1838.0" y="461.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1882.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="2240.0" y="461.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1838.0" y="480.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">assignment_id</text>
+<text x="2240.0" y="480.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ assignments</text>
+<text x="1838.0" y="499.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">user_id</text>
+<text x="2240.0" y="499.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="1882.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">text_body</text>
+<text x="2240.0" y="518.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="537.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">file_key</text>
+<text x="2240.0" y="537.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="556.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">file_name</text>
+<text x="2240.0" y="556.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="575.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">size_bytes</text>
+<text x="2240.0" y="575.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1882.0" y="594.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">mime_type</text>
+<text x="2240.0" y="594.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="613.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">status</text>
+<text x="2240.0" y="613.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">SubmissionStatus</text>
+<text x="1882.0" y="632.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">is_late</text>
+<text x="2240.0" y="632.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="1882.0" y="651.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">score</text>
+<text x="2240.0" y="651.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int?</text>
+<text x="1882.0" y="670.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">feedback</text>
+<text x="2240.0" y="670.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1838.0" y="689.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="689.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">graded_by_id</text>
+<text x="2240.0" y="689.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="1882.0" y="708.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">submitted_at</text>
+<text x="2240.0" y="708.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="1882.0" y="727.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">graded_at</text>
+<text x="2240.0" y="727.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<rect x="1830" y="762" width="420" height="133" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.6"/>
+<path d="M1830 766 Q1830 762 1834 762 L2246 762 Q2250 762 2250 766 L2250 792 L1830 792 Z" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="1840.0" y="783.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">submission_comments</text>
+<text x="2240.0" y="783.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">SubmissionComment</text>
+<text x="1838.0" y="810.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1882.0" y="810.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="2240.0" y="810.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1838.0" y="829.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="829.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">submission_id</text>
+<text x="2240.0" y="829.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ submissions</text>
+<text x="1838.0" y="848.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="848.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">author_id</text>
+<text x="2240.0" y="848.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="1882.0" y="867.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">body</text>
+<text x="2240.0" y="867.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="886.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="2240.0" y="886.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="1830.0" y="935.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#333" text-anchor="start">Notifications &amp; events</text>
+<rect x="1830" y="947" width="420" height="247" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.6"/>
+<path d="M1830 951 Q1830 947 1834 947 L2246 947 Q2250 947 2250 951 L2250 977 L1830 977 Z" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="1840.0" y="968.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">notifications</text>
+<text x="2240.0" y="968.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">Notification</text>
+<text x="1838.0" y="995.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1882.0" y="995.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="2240.0" y="995.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1838.0" y="1014.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">FK</text>
+<text x="1882.0" y="1014.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">recipient_id</text>
+<text x="2240.0" y="1014.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#36c" text-anchor="end">→ users</text>
+<text x="1882.0" y="1033.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">type</text>
+<text x="2240.0" y="1033.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#7a4" text-anchor="end">NotificationType</text>
+<text x="1882.0" y="1052.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">title</text>
+<text x="2240.0" y="1052.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="1071.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">message_body</text>
+<text x="2240.0" y="1071.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="1090.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">image_url</text>
+<text x="2240.0" y="1090.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="1109.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">action_url</text>
+<text x="2240.0" y="1109.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="1128.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">group_key</text>
+<text x="2240.0" y="1128.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="1147.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">is_read</text>
+<text x="2240.0" y="1147.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Boolean</text>
+<text x="1838.0" y="1166.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#36c" text-anchor="start">UQ</text>
+<text x="1882.0" y="1166.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">source_event_id</text>
+<text x="2240.0" y="1166.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="1882.0" y="1185.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="2240.0" y="1185.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<rect x="1830" y="1220" width="420" height="171" rx="4" fill="#ffffff" stroke="#b85450" stroke-width="1.6"/>
+<path d="M1830 1224 Q1830 1220 1834 1220 L2246 1220 Q2250 1220 2250 1224 L2250 1250 L1830 1250 Z" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="1840.0" y="1241.0" font-family="Consolas, 'Courier New', monospace" font-size="15" font-weight="700" fill="#222" text-anchor="start">outbox_events</text>
+<text x="2240.0" y="1241.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#555" text-anchor="end">OutboxEvent</text>
+<text x="1838.0" y="1268.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#a33" text-anchor="start">PK</text>
+<text x="1882.0" y="1268.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#111" text-anchor="start">id</text>
+<text x="2240.0" y="1268.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="1287.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">type</text>
+<text x="2240.0" y="1287.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String</text>
+<text x="1882.0" y="1306.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">payload</text>
+<text x="2240.0" y="1306.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Json</text>
+<text x="1882.0" y="1325.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">created_at</text>
+<text x="2240.0" y="1325.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime</text>
+<text x="1882.0" y="1344.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">published_at</text>
+<text x="2240.0" y="1344.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">DateTime?</text>
+<text x="1882.0" y="1363.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">attempts</text>
+<text x="2240.0" y="1363.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">Int</text>
+<text x="1882.0" y="1382.0" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="400" fill="#111" text-anchor="start">last_error</text>
+<text x="2240.0" y="1382.0" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="400" fill="#666" text-anchor="end">String?</text>
+<text x="20.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222" text-anchor="start">Database schema · 22 tables in PostgreSQL 16 (generated from backend/prisma/schema.prisma)</text>
+<text x="20.0" y="66.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="start">PK primary key · FK foreign key (→ referenced table) · UQ unique (single or composite) · green types are enums · vector = pgvector embedding</text></svg>

@@ -5,7 +5,8 @@
 //
 // Steps: migrate deploy → empty every table → seed (Admin from .env) →
 // seed:demo (instructors, 8 courses) → seed:catalog (5 courses with lesson text
-// and VMLU quizzes) → seed:activity (20 students with a month of activity).
+// and VMLU quizzes) → seed:media (a real lecture video in course C) →
+// seed:activity (20 students with a month of activity).
 // The AI tutor re-indexes by itself a few seconds after the API starts.
 //
 // Refuses without --yes, and in production without --allow-production.
@@ -41,7 +42,7 @@ async function main() {
   await prisma.$disconnect();
   console.log(`Emptied ${rows.length} tables in ${where}.`);
 
-  for (const script of ['seed', 'seed:demo', 'seed:catalog', 'seed:activity']) run(script);
+  for (const script of ['seed', 'seed:demo', 'seed:catalog', 'seed:media', 'seed:activity']) run(script);
   console.log('\nDemo ready. Accounts are listed in backend/README.md ("Demo accounts").');
 }
 

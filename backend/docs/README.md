@@ -19,19 +19,19 @@ Architecture, decisions, and review material. Code-level API shapes live in [`ba
 
 ## Diagrams
 
-All editable in one file, [`diagrams.drawio`](diagrams.drawio) (one page per diagram). PNG exports:
+The diagrams marked "SVG" were redrawn on 2026-12-07 to match the code at that date (they are the figures in the technical report). Their `.svg` file is the source; the PNG is a 2× render. The others are still in [`diagrams.drawio`](diagrams.drawio), which holds the week 1–7 design versions.
 
-| Diagram | Week | PNG |
+| Diagram | Week | File |
 |---|---|---|
-| Architecture (components + 15 numbered arrows) | 1 | [architecture.png](architecture.png) · source `architecture.drawio` |
-| Use cases (Student / Instructor / Admin) | 1 | [diagrams/use-cases.png](diagrams/use-cases.png) |
-| ERD generated from `schema.prisma` (15 tables) | 1 | [diagrams/erd.png](diagrams/erd.png) |
-| Deployment / network (regions, VPC, private IPs, service accounts) | 2–4 | [diagrams/deployment.png](diagrams/deployment.png) |
-| Sequence 1: upload video/PDF with signed URL | 4 | [diagrams/seq-1-upload-media.png](diagrams/seq-1-upload-media.png) |
-| Sequence 2: open lesson, enrollment check, CDN | 4 | [diagrams/seq-2-open-lesson.png](diagrams/seq-2-open-lesson.png) |
-| Sequence 3: two concurrent quiz submits | 6 | [diagrams/seq-3-quiz-submit.png](diagrams/seq-3-quiz-submit.png) |
-| Sequence 4: grade → outbox → Pub/Sub → worker → notification | 7 | [diagrams/seq-4-grade-notification.png](diagrams/seq-4-grade-notification.png) |
+| Architecture as deployed (dashed = planned/optional) | 10 | [architecture.png](architecture.png) · SVG `architecture.svg` |
+| Architecture with the AI tutor (code-level) | 9 | [diagrams/architecture-ai-tutor.png](diagrams/architecture-ai-tutor.png) · SVG |
+| Use cases (Student / Instructor / Admin), current | 9 | [diagrams/use-cases-current.png](diagrams/use-cases-current.png) · SVG |
+| Use cases, week 1 design | 1 | [diagrams/use-cases.png](diagrams/use-cases.png) · drawio |
+| Database schema, all 22 tables from `schema.prisma` | 10 | [diagrams/erd.png](diagrams/erd.png) · SVG |
+| Deployment (Cloud Run settings, service accounts, secrets, Pub/Sub, Scheduler) | 10 | [diagrams/deployment.png](diagrams/deployment.png) · SVG |
+| Sequence 1: upload video/PDF with signed URL | 10 | [diagrams/seq-1-upload-media.png](diagrams/seq-1-upload-media.png) · SVG |
+| Sequence 2: open lesson, enrollment check, CDN (design) | 4 | [diagrams/seq-2-open-lesson.png](diagrams/seq-2-open-lesson.png) · drawio |
+| Sequence 3: two concurrent quiz submits | 10 | [diagrams/seq-3-quiz-submit.png](diagrams/seq-3-quiz-submit.png) · SVG |
+| Sequence 4: grade → outbox → Pub/Sub → worker → notification | 10 | [diagrams/seq-4-grade-notification.png](diagrams/seq-4-grade-notification.png) · SVG |
 
-The ERD is a snapshot of `schema.prisma` on 2026-10-21; redraw it when the schema changes.
-
-Edit any diagram in [app.diagrams.net](https://app.diagrams.net) (File → Open from → Device → the `.drawio` file), then File → Export as → PNG over the matching file.
+Redraw the ERD when the schema changes. To edit an SVG diagram, change the `.svg` text and render it again (any browser can screenshot it at 2×). To edit a drawio diagram, open the `.drawio` file in [app.diagrams.net](https://app.diagrams.net) (File → Open from → Device), then File → Export as → PNG over the matching file.

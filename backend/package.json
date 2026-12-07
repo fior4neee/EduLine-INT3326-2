@@ -19,6 +19,7 @@
     "test:int": "jest --selectProjects int --runInBand",
     "seed:m3": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-m3.ts",
     "seed:catalog": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-catalog.ts",
+    "seed:media": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-media.ts",
     "seed:activity": "node --env-file=.env -r ts-node/register/transpile-only prisma/seed-activity.ts",
     "demo:reset": "node --env-file=.env -r ts-node/register/transpile-only scripts/demo-reset.ts",
     "eval:scoring": "ts-node --transpile-only scripts/eval/scoring-vmlu.ts",

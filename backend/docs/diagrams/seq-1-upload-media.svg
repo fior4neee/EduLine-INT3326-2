@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1150" viewBox="0 0 1700 1150"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#444"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10 0L0 5L10 10z" fill="#444"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#444" stroke-width="1.4"/></marker></defs><rect width="1700" height="1150" fill="#ffffff"/><text x="20.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#222" text-anchor="start">Sequence 1 · Instructor uploads a lesson video (signed URL, the api never handles the bytes)</text>
+<path d="M227.5 150 L227.5 1135" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="102.5" y="80" width="250" height="70" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="227.5" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Instructor</text>
+<text x="227.5" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">browser</text>
+<path d="M642.5 150 L642.5 1135" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="517.5" y="80" width="250" height="70" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="642.5" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">api</text>
+<text x="642.5" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">LessonMediaService</text>
+<path d="M1057.5 150 L1057.5 1135" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="932.5" y="80" width="250" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1057.5" y="121.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud SQL</text>
+<path d="M1472.5 150 L1472.5 1135" stroke="#999" stroke-width="1.2" stroke-dasharray="5 5"/>
+<rect x="1347.5" y="80" width="250" height="70" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1472.5" y="112.0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#222" text-anchor="middle">Cloud Storage</text>
+<text x="1472.5" y="134.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#222" text-anchor="middle">bucket eduline-media</text>
+<rect x="253.9" y="183.0" width="362.2" height="17" fill="#ffffff"/>
+<text x="435.0" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">1. POST /api/v1/lessons/les_7/content/upload-url</text>
+<rect x="239.1" y="201.0" width="391.8" height="17" fill="#ffffff"/>
+<text x="435.0" y="214.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">{kind: &quot;video&quot;, contentType: &quot;video/mp4&quot;, sizeBytes}</text>
+<path d="M227.5 222.0 L642.5 222.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="650.4" y="247.0" width="399.3" height="17" fill="#ffffff"/>
+<text x="850.0" y="260.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">2. load lesson; check the user is staff of its course</text>
+<path d="M642.5 268.0 L1057.5 268.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M642.5 290.0 L682.5 290.0 L682.5 366.0 L642.5 366.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="691.5" y="291.0" width="503.1" height="17" fill="#ffffff"/>
+<text x="694.5" y="304.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">3. check: Video lesson only (Quiz/Assignment lessons take no files)</text>
+<rect x="691.5" y="309.0" width="436.4" height="17" fill="#ffffff"/>
+<text x="694.5" y="322.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">type and size: mp4/webm ≤ 200 MB, PDF ≤ 100 MB  (else 422)</text>
+<rect x="691.5" y="327.0" width="377.0" height="17" fill="#ffffff"/>
+<text x="694.5" y="340.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">key = courses/{course}/lessons/{lesson}/{uuid}.mp4</text>
+<rect x="691.5" y="345.0" width="451.2" height="17" fill="#ffffff"/>
+<text x="694.5" y="358.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">sign a V4 PUT URL: 15 min, fixed Content-Type and size range</text>
+<rect x="216.8" y="393.0" width="436.4" height="17" fill="#ffffff"/>
+<text x="435.0" y="406.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">4. 200 {key, uploadUrl, method: &quot;PUT&quot;, headers, expiresAt}</text>
+<path d="M642.5 414.0 L227.5 414.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="654.1" y="439.0" width="391.8" height="17" fill="#ffffff"/>
+<text x="850.0" y="452.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">5. PUT uploadUrl (file bytes go straight to storage)</text>
+<path d="M227.5 460.0 L1472.5 460.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="824.7" y="485.0" width="50.5" height="17" fill="#ffffff"/>
+<text x="850.0" y="498.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">6. 200</text>
+<path d="M1472.5 506.0 L227.5 506.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="183.4" y="531.0" width="503.1" height="17" fill="#ffffff"/>
+<text x="435.0" y="544.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">7. POST /api/v1/lessons/les_7/content/complete {kind: &quot;video&quot;, key}</text>
+<path d="M227.5 552.0 L642.5 552.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M642.5 574.0 L682.5 574.0 L682.5 604.0 L642.5 604.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="691.5" y="575.0" width="532.8" height="17" fill="#ffffff"/>
+<text x="694.5" y="588.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">8. key must start with this lesson&#x27;s prefix (else 422 UPLOAD_NOT_FOUND)</text>
+<rect x="809.6" y="631.0" width="495.7" height="17" fill="#ffffff"/>
+<text x="1057.5" y="644.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">9. stat(key) → size, contentType  (missing → 422 UPLOAD_NOT_FOUND)</text>
+<path d="M642.5 652.0 L1472.5 652.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="902.4" y="677.0" width="310.2" height="17" fill="#ffffff"/>
+<text x="1057.5" y="690.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">10. read the first bytes (file signature)</text>
+<path d="M642.5 698.0 L1472.5 698.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="976.6" y="757.0" width="161.8" height="17" fill="#ffffff"/>
+<text x="1057.5" y="770.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">11. delete the object</text>
+<path d="M642.5 778.0 L1472.5 778.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="172.3" y="803.0" width="525.4" height="17" fill="#ffffff"/>
+<text x="435.0" y="816.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">12. 422 FILE_TOO_LARGE | FILE_TYPE_NOT_ALLOWED | FILE_CONTENT_MISMATCH</text>
+<path d="M642.5 824.0 L227.5 824.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="706.0" y="883.0" width="288.0" height="17" fill="#ffffff"/>
+<text x="850.0" y="896.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">13. UPDATE lessons SET video_key = key</text>
+<path d="M642.5 904.0 L1057.5 904.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="917.2" y="929.0" width="280.5" height="17" fill="#ffffff"/>
+<text x="1057.5" y="942.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">14. delete the previous video, if any</text>
+<path d="M642.5 950.0 L1472.5 950.0" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<rect x="253.9" y="975.0" width="362.2" height="17" fill="#ffffff"/>
+<text x="435.0" y="988.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="middle">15. 200 lesson (videoUrl for playback, see note)</text>
+<path d="M642.5 996.0 L227.5 996.0" stroke="#444" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+<rect x="30" y="720" width="1640" height="302" fill="none" stroke="#888" stroke-width="1.3"/>
+<path d="M30 720 L330.08 720 L330.08 738 L320.08 746 L30 746 Z" fill="#eeeeee" stroke="#888" stroke-width="1.3"/>
+<text x="40.0" y="739.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#222" text-anchor="start">alt  size, type or signature wrong</text>
+<path d="M30 846 L1670 846" stroke="#888" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="40.0" y="866.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#333" text-anchor="start">[valid video]</text>
+<rect x="117.5" y="1032" width="1465.0" height="68" rx="0" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="129.5" y="1053.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">PDF resources use the same steps with kind &quot;resource&quot;: the key is appended to resource_keys (more than the limit → 422 TOO_MANY_RESOURCES).</text>
+<text x="129.5" y="1071.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">Playback: GET /lessons/:id signs a 2-hour Cloud CDN URL. The media bucket is never exposed directly, so until the planned edge exists</text>
+<text x="129.5" y="1089.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="400" fill="#222" text-anchor="start">the cloud api returns videoUrl = null; the local storage driver (demo) signs its own playback URL.</text></svg>

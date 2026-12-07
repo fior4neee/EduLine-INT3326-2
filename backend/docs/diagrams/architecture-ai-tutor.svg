@@ -18,7 +18,7 @@
 <text x="56" y="298" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">jwt-secret</text>
 <text x="56" y="318" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">internal-api-token</text>
 <text x="56" y="341" fill="#c792ff" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">deepseek-api-key · hf-token</text>
-<text x="56" y="360" fill="#c792ff" font-size="13" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">(planned; hf-token optional)</text>
+<text x="56" y="360" fill="#c792ff" font-size="13" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">smtp-password (hf-token optional)</text>
 <text x="56" y="384" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">injected as env into Cloud Run</text>
 <rect x="40" y="420" width="332" height="224" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
 <text x="56" y="447" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">PostgreSQL 16</text>
@@ -41,7 +41,7 @@
 <rect x="40" y="924" width="332" height="96" rx="8" fill="#171d26" stroke="#3f9f7f" stroke-width="1.6"/>
 <text x="56" y="951" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Worker (Cloud Run "worker")</text>
 <text x="56" y="975" fill="#eef2f7" font-size="14" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">POST /pubsub/notifications</text>
-<text x="56" y="999" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">fans out Notification rows</text>
+<text x="56" y="999" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Notification rows · reset email (SMTP)</text>
 <rect x="500" y="74" width="512" height="142" rx="8" fill="#171d26" stroke="#6d8cf0" stroke-width="1.6"/>
 <text x="516" y="101" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">Request pipeline</text>
 <text x="998" y="101" fill="#a3adba" font-size="13" font-weight="400" text-anchor="end" font-family="Consolas, 'Courier New', monospace">main.ts · app.module.ts</text>
@@ -147,10 +147,10 @@
 <rect x="1304" y="482" width="424" height="38" rx="5" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
 <text x="1516" y="506" fill="#f0e2ff" font-size="14" font-weight="700" text-anchor="middle" font-family="Consolas, 'Courier New', monospace">tutor.ts</text>
 <rect x="1290" y="562" width="230" height="112" rx="8" fill="#171d26" stroke="#d9824a" stroke-width="1.6"/>
-<text x="1306" y="589" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">TanStack Query</text>
-<text x="1306" y="612" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">+ AuthProvider. Query cache</text>
-<text x="1306" y="633" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">and mutations. RequireAuth</text>
-<text x="1306" y="654" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">checks role per route.</text>
+<text x="1306" y="589" fill="#eef2f7" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">AuthProvider</text>
+<text x="1306" y="612" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">RequireAuth: role per route.</text>
+<text x="1306" y="633" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">services/*.ts call axios;</text>
+<text x="1306" y="654" fill="#a3adba" font-size="14" font-weight="400" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">pages load data in useEffect.</text>
 <rect x="1534" y="562" width="208" height="112" rx="8" fill="#3a2757" stroke="#c792ff" stroke-width="1.6"/>
 <text x="1550" y="589" fill="#f0e2ff" font-size="16" font-weight="700" text-anchor="start" font-family="'Segoe UI', Arial, sans-serif">TutorChat widget</text>
 <text x="1550" y="612" fill="#eef2f7" font-size="13" font-weight="400" text-anchor="start" font-family="Consolas, 'Courier New', monospace">components/tutorChat.tsx</text>

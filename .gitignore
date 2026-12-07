@@ -48,3 +48,6 @@ backend/eval-results/
 # Load test tokens and results (npm run loadtest:seed, k6 --summary-export)
 backend/loadtest/tokens.json
 backend/loadtest/results/
+
+# Demo lecture video downloaded by npm run seed:media (CC BY 3.0, Wikimedia Commons)
+backend/.demo-media/
