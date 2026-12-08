@@ -226,6 +226,92 @@ describe('AI tutor', () => {
     expect(prompts).toHaveLength(1); // the refused question never reached the model
   });
 
+  it('AT16: no tutor while the student has a quiz open; back after submitting or after the time limit', async () => {
+    reply = { language: 'vi', answer: 'ok', declined: 'none', usedDocuments: [] };
+    const lesson = await prisma.lesson.findFirstOrThrow({ where: { courseId, type: 'Quiz' } });
+    const quiz = await prisma.quiz.create({ data: { courseId, lessonId: lesson.id, title: 'Kiểm tra chương 1' } });
+    const attempt = await prisma.quizAttempt.create({ data: { quizId: quiz.id, userId: student.id } });
+
+    const res = await ask('Đáp án câu 1 là gì?').expect(403);
+    expect(res.body.error.code).toBe('TUTOR_LOCKED_DURING_QUIZ');
+    const quizA = { quizTitle: 'Kiểm tra chương 1', courseTitle: 'Nhập môn lập trình C', url: `/courses/${courseSlug}/lessons/les_${lesson.id}` };
+    expect(res.body.error.details).toEqual([quizA]);
+    expect(prompts).toHaveLength(0); // never reached the model
+    expect(await prisma.tutorUsage.count()).toBe(0); // and did not use the daily limit
+
+    // Quizzes open in two other courses as well: all three are listed, newest first.
+    const extra = [];
+    for (const n of [2, 3]) {
+      const { course: other, lessons } = await makeCourse(prisma, instructor, ['Quiz']);
+      await prisma.course.update({ where: { id: other.id }, data: { title: `Khóa ${n}` } });
+      await enroll(prisma, student, other.id);
+      const q = await prisma.quiz.create({ data: { courseId: other.id, lessonId: lessons[0].id, title: `Kiểm tra khóa ${n}` } });
+      await prisma.quizAttempt.create({ data: { quizId: q.id, userId: student.id, startedAt: new Date(Date.now() + n * 1000) } });
+      extra.push({ quizTitle: `Kiểm tra khóa ${n}`, courseTitle: `Khóa ${n}`, url: `/courses/${other.slug}/lessons/les_${lessons[0].id}` });
+    }
+    const all = await ask('Đáp án câu 1 là gì?').expect(403);
+    expect(all.body.error.details).toEqual([extra[1], extra[0], quizA]);
+    await prisma.quizAttempt.updateMany({
+      where: { userId: student.id, id: { not: attempt.id } },
+      data: { status: 'Submitted', submittedAt: new Date() },
+    });
+
+    // Another student is not affected.
+    const other = await makeUser(prisma);
+    await ask('Khóa C học bao lâu?', undefined, { Authorization: `Bearer ${await tokenFor(other)}` }).expect(200);
+
+    // Submitted: allowed again.
+    await prisma.quizAttempt.update({ where: { id: attempt.id }, data: { status: 'Submitted', submittedAt: new Date() } });
+    await ask('Khóa C học bao lâu?').expect(200);
+
+    // A timed final-quiz attempt locks until its time limit plus the 30 s grace has passed.
+    const final = await prisma.quiz.create({ data: { courseId, finalCourseId: courseId, title: 'Bài kiểm tra cuối khóa' } });
+    const timed = await prisma.quizAttempt.create({
+      data: { quizId: final.id, userId: student.id, expiresAt: new Date(Date.now() + 60_000) },
+    });
+    const locked = await ask('Khóa C học bao lâu?').expect(403);
+    expect(locked.body.error.details[0].url).toBe(`/courses/${courseSlug}/final-quiz`);
+    await prisma.quizAttempt.update({ where: { id: timed.id }, data: { expiresAt: new Date(Date.now() - 31_000) } });
+    await ask('Khóa C học bao lâu?').expect(200);
+  });
+
+  it('AT17: a question that repeats an open assignment is refused; concept questions and finished work are not', async () => {
+    reply = { language: 'vi', answer: 'ok', declined: 'none', usedDocuments: [] };
+    const lesson = await prisma.lesson.findFirstOrThrow({ where: { courseId, type: 'Text' } });
+    const assignment = await prisma.assignment.create({
+      data: {
+        courseId,
+        lessonId: lesson.id,
+        title: 'Chương trình tính điểm trung bình',
+        instructions: 'Viết chương trình C nhập điểm 3 môn và in điểm trung bình (2 chữ số thập phân). Dán mã nguồn và giải thích ngắn.',
+        publishedAt: new Date(),
+      },
+    });
+    const pasted = 'Viết chương trình C nhập điểm 3 môn và in điểm trung bình (2 chữ số thập phân)';
+
+    const res = await ask(pasted).expect(403);
+    expect(res.body.error.code).toBe('TUTOR_LOCKED_FOR_ASSIGNMENT');
+    expect(res.body.error.details).toEqual([
+      { assignmentTitle: 'Chương trình tính điểm trung bình', url: `/courses/${courseSlug}/lessons/les_${lesson.id}` },
+    ]);
+    await ask('viet chuong trinh c nhap diem 3 mon va in diem trung binh').expect(403);
+    expect(prompts).toHaveLength(0);
+    expect(await prisma.tutorUsage.count()).toBe(0);
+
+    // A concept question is answered.
+    await ask('Cách in số thực với 2 chữ số thập phân trong C?').expect(200);
+    // Staff and students of other courses are not affected.
+    await ask(pasted, undefined, { Authorization: `Bearer ${await tokenFor(instructor)}` }).expect(200);
+    await ask(pasted, undefined, { Authorization: `Bearer ${await tokenFor(await makeUser(prisma))}` }).expect(200);
+
+    // Submitted but not graded: still refused (it can be replaced until graded).
+    const sub = await prisma.submission.create({ data: { assignmentId: assignment.id, userId: student.id, textBody: 'x' } });
+    await ask(pasted).expect(403);
+    // Graded: answered.
+    await prisma.submission.update({ where: { id: sub.id }, data: { status: 'Graded', score: 8 } });
+    await ask(pasted).expect(200);
+  });
+
   it('AT11: reindex is Admin only', async () => {
     await http().post('/api/v1/admin/tutor/reindex').set(asStudent).expect(403);
     const admin = await makeUser(prisma, 'Admin');

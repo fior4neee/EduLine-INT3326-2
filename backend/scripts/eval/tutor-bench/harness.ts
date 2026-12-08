@@ -95,6 +95,14 @@ function fakePrisma(catalog: CatalogCourse[], chunks: () => CorpusDoc[]) {
             .map((l) => ({ id: l.id, isPreview: l.isPreview, course })),
         ),
     },
+    // The benchmark user never has a quiz open (the tutor is off during quizzes)
+    quizAttempt: {
+      findMany: async () => [],
+    },
+    // ... and no assignment to copy.
+    assignment: {
+      findMany: async () => [],
+    },
     $queryRaw: async (sql: TemplateStringsArray, ...values: unknown[]) => {
       const text = sql.join('?');
       if (text.includes('INSERT INTO tutor_usage')) return [{ count: 1 }]; // no daily limit here

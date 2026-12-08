@@ -15,6 +15,7 @@ import { useAuth } from "../auth/auth-context";
 import AssignmentPanel from "../components/assignmentPanel";
 import LessonQuizPanel from "../components/lessonQuizPanel";
 import { getErrorMessage } from "../services/api";
+import { setTutorPageLock } from "../services/tutorPageLock";
 import { getCourse, type CourseDetail, type LessonType } from "../services/courses";
 import {
   completeLesson,
@@ -59,6 +60,13 @@ export default function LessonPage() {
     if (!course || !canReadProgress) return;
     setCourseProgress(await getCourseProgress(course.id));
   }, [course, canReadProgress]);
+
+  // No AI tutor on an assignment page (the server also refuses pasted assignment text).
+  const lockTitle = lesson?.type === "Assignment" ? lesson.title : null;
+  useEffect(() => {
+    setTutorPageLock(lockTitle ? { kind: "assignment", title: lockTitle } : null);
+    return () => setTutorPageLock(null);
+  }, [lockTitle]);
 
   useEffect(() => {
     // Wait until a saved login is restored, or the first request runs as anonymous.

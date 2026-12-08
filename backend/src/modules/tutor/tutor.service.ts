@@ -4,9 +4,12 @@ import type { AuthUser } from '../../common/auth/auth-user';
 import type { EnvironmentVariables } from '../../common/config/env.validation';
 import { PrismaService } from '../../common/database/prisma.service';
 import { AppException } from '../../common/errors/app.exception';
-import { parsePublicId } from '../../common/ids/public-id';
+import { parsePublicId, toPublicId } from '../../common/ids/public-id';
 import { AccessPolicyService, isPublished } from '../access/access-policy.service';
+import { submitWindow } from '../assignments/assignment-rules';
+import { GRACE_MS } from '../quizzes/lesson-quizzes.service';
 import { ChatModel, type ChatMessage } from './ai-clients';
+import { repeatsAssignment } from './assignment-guard';
 import {
   cleanText,
   filterOutput,
@@ -38,6 +41,8 @@ const HELP: StoredChunk[] = HELP_TOPICS.map(({ key, title, content }) => ({
 // Lesson chunks given to the model, picked from the best LESSON_CANDIDATES.
 const LESSON_TOP_K = 3;
 const LESSON_CANDIDATES = 30;
+// Open quizzes named in the "tutor is off" message (one partial-unique attempt per quiz).
+const MAX_OPEN_QUIZZES_LISTED = 20;
 // Lessons offered to the model, by title, as covering a restricted question.
 const MAX_COVERING = 8;
 const MAX_ANSWER_TOKENS = 600;
@@ -168,6 +173,9 @@ export class TutorService {
     if (!question) {
       throw new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'Ask a question.');
     }
+    // Checked before counting, so a blocked question does not use the daily limit.
+    await this.refuseDuringQuiz(user.id);
+    await this.refuseAssignmentCopy(user, question);
     await this.countQuestion(user.id);
     this.logFindings(`question from user ${user.id}`, findings);
     const language = detectLanguage(question);
@@ -304,6 +312,72 @@ export class TutorService {
   // fired and where, never the text itself.
   private logFindings(source: string, findings: string[]): void {
     if (findings.length) this.logger.warn(`Cleaned ${source}: ${findings.join(', ')}`);
+  }
+
+  // No tutor while the user has a quiz open (lesson or final quiz), in any tab or
+  // through the API: it would answer the questions for them. An attempt is open
+  // until it is submitted, or until its time limit plus the save grace has passed
+  // (it is then scored on the next visit). Untimed quizzes stay open until submitted.
+  // Every open quiz is listed (newest first), so the student knows all of them.
+  private async refuseDuringQuiz(userId: string): Promise<void> {
+    const open = await this.prisma.quizAttempt.findMany({
+      where: {
+        userId,
+        status: 'InProgress',
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(Date.now() - GRACE_MS) } }],
+      },
+      orderBy: { startedAt: 'desc' },
+      take: MAX_OPEN_QUIZZES_LISTED,
+      select: { quiz: { select: { title: true, lessonId: true, course: { select: { slug: true, title: true } } } } },
+    });
+    if (open.length === 0) return;
+    throw new AppException(
+      HttpStatus.FORBIDDEN,
+      'TUTOR_LOCKED_DURING_QUIZ',
+      'The AI tutor is unavailable while you have a quiz in progress. Submit the quiz first.',
+      open.map(({ quiz }) => ({
+        quizTitle: quiz.title,
+        courseTitle: quiz.course.title,
+        url:
+          quiz.lessonId !== null
+            ? `/courses/${quiz.course.slug}/lessons/${toPublicId('lesson', quiz.lessonId)}`
+            : `/courses/${quiz.course.slug}/final-quiz`,
+      })),
+    );
+  }
+
+  // No tutor for a question that repeats an assignment the student can still hand
+  // in (published, open, not closed by its deadline, not graded yet), from any page
+  // or client. The assignment page also hides the tutor (frontend).
+  private async refuseAssignmentCopy(user: AuthUser, question: string): Promise<void> {
+    if (user.accountType !== 'Student') return;
+    const now = new Date();
+    const assignments = await this.prisma.assignment.findMany({
+      where: {
+        publishedAt: { not: null },
+        course: { visibility: { in: ['Public', 'Restricted'] }, enrollments: { some: { userId: user.id, status: 'Active' } } },
+        submissions: { none: { userId: user.id, status: 'Graded' } },
+      },
+      select: {
+        title: true,
+        instructions: true,
+        unlockAt: true,
+        dueAt: true,
+        allowLateSubmissions: true,
+        lessonId: true,
+        course: { select: { slug: true } },
+      },
+    });
+    const copied = assignments.find(
+      (a) => submitWindow(a, now).block === null && repeatsAssignment(question, `${a.title}\n${a.instructions}`),
+    );
+    if (!copied) return;
+    throw new AppException(
+      HttpStatus.FORBIDDEN,
+      'TUTOR_LOCKED_FOR_ASSIGNMENT',
+      'The AI tutor does not answer the text of an assignment you have not finished.',
+      [{ assignmentTitle: copied.title, url: `/courses/${copied.course.slug}/lessons/${toPublicId('lesson', copied.lessonId)}` }],
+    );
   }
 
   // Daily cap per user (UTC day). Counted before the model is called, so refused

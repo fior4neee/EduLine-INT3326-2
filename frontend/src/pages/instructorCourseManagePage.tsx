@@ -1,14 +1,7 @@
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Archive, ArrowDown, ArrowUp, BarChart3, ClipboardList, Eye, FileQuestion, Globe, KeyRound, ListChecks, Lock, MessageSquareHeart, Pencil, Plus, Trash2 } from "lucide-react";
-import {
-  ENROLLMENT_BADGE,
-  ENROLLMENT_LABEL,
-  formatDate,
-  formatDuration,
-  VISIBILITY_BADGE,
-  VISIBILITY_LABEL,
-} from "../lib/course-format";
+import { Archive, ArrowDown, ArrowUp, BarChart3, ClipboardList, Eye, FileQuestion, Globe, KeyRound, ListChecks, Lock, MessageSquareHeart, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { formatDuration, VISIBILITY_BADGE, VISIBILITY_LABEL } from "../lib/course-format";
 import { useAuth } from "../auth/auth-context";
 import { getErrorMessage } from "../services/api";
 import {
@@ -42,7 +35,9 @@ import {
   type AssignmentInput,
   type SubmissionType,
 } from "../services/assignments";
+import CourseStudentsTable from "../components/courseStudentsTable";
 import FinalQuizEditor from "../components/finalQuizEditor";
+import { useSectionOrder } from "../lib/useSectionOrder";
 import LessonEditor from "../components/lessonEditor";
 import { LessonQuizEditor, QuizAttemptsTable } from "../components/lessonQuizEditor";
 
@@ -52,6 +47,17 @@ function moved(ids: string[], i: number, step: -1 | 1): string[] {
   [next[i], next[i + step]] = [next[i + step], next[i]];
   return next;
 }
+
+// Sections of this page the instructor can move up and down (useSectionOrder).
+type SectionId = "password" | "welcome" | "finalQuiz" | "content" | "students";
+const DEFAULT_SECTION_ORDER: readonly SectionId[] = ["password", "welcome", "finalQuiz", "content", "students"];
+const SECTION_LABEL: Record<SectionId, string> = {
+  password: "Mật khẩu khóa học",
+  welcome: "Lời chào mừng",
+  finalQuiz: "Quiz tổng kết",
+  content: "Nội dung",
+  students: "Học viên",
+};
 
 const iconButton =
   "rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent";
@@ -80,6 +86,7 @@ export default function InstructorCourseManagePage() {
   const [editingLesson, setEditingLesson] = useState<string | null>(null);
   const [quizEditor, setQuizEditor] = useState<{ moduleId?: string; lessonId?: string } | null>(null);
   const [resultsFor, setResultsFor] = useState<string | null>(null);
+  const layout = useSectionOrder<SectionId>(`eduline.courseManage.sections.${user?.id ?? "anon"}`, DEFAULT_SECTION_ORDER);
   const closeEditors = () => {
     setRenamingModule(null);
     setEditingLesson(null);
@@ -143,6 +150,305 @@ export default function InstructorCourseManagePage() {
     }, "Đã thêm chương.");
   };
 
+  const sectionNodes: Record<SectionId, ReactNode> = {
+    password: (
+          <section className="rounded-2xl border border-slate-200 p-5">
+            <h2 className="flex items-center gap-2 font-bold text-slate-900"><KeyRound size={18} /> Mật khẩu khóa học</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Cần có trước khi “Xuất bản có mật khẩu”. Học viên nhập mật khẩu này một lần khi đăng ký.
+            </p>
+            <form
+              className="mt-3 flex flex-wrap gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(async () => {
+                  await updateCourse(course.id, { coursePassword: password });
+                  setPassword("");
+                }, "Đã lưu mật khẩu khóa học.");
+              }}
+            >
+              <input type="password" required minLength={4} maxLength={64} value={password}
+                onChange={(e) => setPassword(e.target.value)} placeholder="4–64 ký tự" className={inputClass} />
+              <button type="submit" disabled={busy}
+                className="rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                Lưu mật khẩu
+              </button>
+            </form>
+          </section>
+    ),
+    welcome: (
+          <section className="rounded-2xl border border-slate-200 p-5">
+            <h2 className="flex items-center gap-2 font-bold text-slate-900"><MessageSquareHeart size={18} /> Lời chào mừng</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Gửi đến mỗi học viên dưới dạng thông báo khi họ đăng ký khóa học. Để trống nếu không cần.
+            </p>
+            <form
+              className="mt-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(() => updateCourse(course.id, { welcomeMessage: (welcome ?? "").trim() || null }), "Đã lưu lời chào mừng.");
+              }}
+            >
+              <textarea value={welcome ?? ""} onChange={(e) => setWelcome(e.target.value)} rows={3} maxLength={2000}
+                placeholder="Ví dụ: Chào mừng các bạn! Hãy bắt đầu với Chương 1 và đặt câu hỏi bất cứ lúc nào."
+                className="w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500" />
+              <button type="submit" disabled={busy}
+                className="mt-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+                Lưu lời chào mừng
+              </button>
+            </form>
+          </section>
+    ),
+    finalQuiz: <FinalQuizEditor courseId={course.id} />,
+    content: (
+          <section>
+            <h2 className="text-xl font-bold text-slate-900">Nội dung</h2>
+            <p className="mt-1 text-sm text-slate-500">Dùng mũi tên để đổi thứ tự, bút chì để sửa hoặc tải video/PDF lên.</p>
+            <div className="mt-4 space-y-4">
+              {course.modules.map((m, mi) => (
+                <div key={m.id} className="rounded-2xl border border-slate-200">
+                  <div className="flex items-center gap-1 bg-slate-50 px-5 py-3">
+                    {renamingModule === m.id ? (
+                      <form className="flex flex-1 gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void run(async () => {
+                            await updateModule(m.id, moduleDraft.trim());
+                            setRenamingModule(null);
+                          }, "Đã đổi tên chương.");
+                        }}>
+                        <input autoFocus required maxLength={200} value={moduleDraft} onChange={(e) => setModuleDraft(e.target.value)}
+                          aria-label="Tên chương" className={`${inputClass} flex-1`} />
+                        <button type="submit" disabled={busy} className="rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white">Lưu</button>
+                        <button type="button" onClick={() => setRenamingModule(null)} className="px-2 text-xs font-semibold text-slate-500">Hủy</button>
+                      </form>
+                    ) : (
+                      <h3 className="mr-auto font-semibold text-slate-900">{m.title}</h3>
+                    )}
+                    <button type="button" disabled={busy || mi === 0} aria-label={`Đưa ${m.title} lên`} className={iconButton}
+                      onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, -1)), "Đã đổi thứ tự chương.")}>
+                      <ArrowUp size={16} />
+                    </button>
+                    <button type="button" disabled={busy || mi === course.modules.length - 1} aria-label={`Đưa ${m.title} xuống`} className={iconButton}
+                      onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, 1)), "Đã đổi thứ tự chương.")}>
+                      <ArrowDown size={16} />
+                    </button>
+                    <button type="button" disabled={busy} aria-label={`Đổi tên ${m.title}`} className={iconButton}
+                      onClick={() => {
+                        closeEditors();
+                        setModuleDraft(m.title);
+                        setRenamingModule(m.id);
+                      }}>
+                      <Pencil size={15} />
+                    </button>
+                    <button type="button" disabled={busy} aria-label={`Xóa ${m.title}`}
+                      onClick={() => {
+                        if (!window.confirm(`Xóa “${m.title}” và mọi bài học trong chương?`)) return;
+                        void run(() => deleteModule(m.id), "Đã xóa chương.");
+                      }}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  <ul className="divide-y divide-slate-100">
+                    {m.lessons.map((l, li) => {
+                      const a = assignments.get(l.id);
+                      const lessonIds = m.lessons.map((x) => x.id);
+                      return (
+                      <Fragment key={l.id}>
+                      <li className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
+                        <span className="flex flex-col">
+                          <button type="button" disabled={busy || li === 0} aria-label={`Đưa ${l.title} lên`} className={iconButton}
+                            onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, -1)), "Đã đổi thứ tự bài học.")}>
+                            <ArrowUp size={13} />
+                          </button>
+                          <button type="button" disabled={busy || li === m.lessons.length - 1} aria-label={`Đưa ${l.title} xuống`} className={iconButton}
+                            onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, 1)), "Đã đổi thứ tự bài học.")}>
+                            <ArrowDown size={13} />
+                          </button>
+                        </span>
+                        <span className="w-16 text-xs font-semibold text-slate-400">{l.type === "Assignment" ? "Bài tập" : l.type === "Quiz" ? "Kiểm tra" : l.type}</span>
+                        <Link to={`/courses/${course.slug}/lessons/${l.id}`} className="text-slate-800 hover:text-blue-600 hover:underline">{l.title}</Link>
+                        {a && (
+                          <>
+                            <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${a.isPublished ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                              {a.isPublished ? "Đã đăng" : "Nháp"}
+                            </span>
+                            <span className="text-xs text-slate-500">Hạn {formatDateTime(a.dueAt)}</span>
+                            {!a.isPublished && (
+                              <button type="button" disabled={busy}
+                                onClick={() => run(() => publishAssignment(a.id), "Đã đăng bài tập. Học viên sẽ nhận được thông báo.")}
+                                className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                                Đăng
+                              </button>
+                            )}
+                            <Link to={`/instructor/assignments/${a.id}`}
+                              className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                              Chấm bài
+                            </Link>
+                            <button type="button" disabled={busy}
+                              onClick={() => {
+                                setAddingAssignmentTo(null);
+                                setEditingAssignment(editingAssignment === a.id ? null : a.id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                              <Pencil size={12} /> Sửa
+                            </button>
+                            <button type="button" disabled={busy}
+                              onClick={() => {
+                                if (!window.confirm(`Xóa bài tập “${a.title}”? Toàn bộ bài nộp, điểm và nhận xét của học viên cũng sẽ bị xóa.`)) return;
+                                void run(async () => {
+                                  await deleteAssignment(a.id);
+                                  setEditingAssignment(null);
+                                }, "Đã xóa bài tập.");
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">
+                              <Trash2 size={12} /> Xóa
+                            </button>
+                          </>
+                        )}
+                        {l.type === "Quiz" && (
+                          <>
+                            <button type="button" disabled={busy}
+                              onClick={() => {
+                                closeEditors();
+                                setQuizEditor({ lessonId: l.id });
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100">
+                              <FileQuestion size={12} /> Câu hỏi
+                            </button>
+                            <button type="button" disabled={busy}
+                              onClick={() => {
+                                closeEditors();
+                                setResultsFor(l.id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
+                              <ListChecks size={12} /> Kết quả
+                            </button>
+                          </>
+                        )}
+                        {l.isPreview && (
+                          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Học thử</span>
+                        )}
+                        <span className="ml-auto text-xs text-slate-400">
+                          {l.estimatedDurationMinutes ? `${l.estimatedDurationMinutes} phút` : ""}
+                        </span>
+                        {/* Assignment rows use the "Xóa" button above, which also warns about submissions. */}
+                        {!a && (
+                          <button type="button" disabled={busy} aria-label={`Sửa ${l.title}`} className={iconButton}
+                            onClick={() => {
+                              closeEditors();
+                              setEditingLesson(l.id);
+                            }}>
+                            <Pencil size={14} />
+                          </button>
+                        )}
+                        {!a && (
+                          <button type="button" disabled={busy} aria-label={`Xóa ${l.title}`}
+                            onClick={() => {
+                              if (!window.confirm(`Xóa bài “${l.title}”?${l.type === "Quiz" ? " Bài kiểm tra và kết quả của học viên cũng bị xóa." : ""}`)) return;
+                              void run(() => deleteLesson(l.id), "Đã xóa bài học.");
+                            }}
+                            className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </li>
+                      {editingLesson === l.id && (
+                        <li>
+                          <LessonEditor lessonId={l.id} modules={course.modules} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+                        </li>
+                      )}
+                      {quizEditor?.lessonId === l.id && (
+                        <li>
+                          <LessonQuizEditor lessonId={l.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+                        </li>
+                      )}
+                      {resultsFor === l.id && (
+                        <li>
+                          <QuizAttemptsTable lessonId={l.id} onClose={closeEditors} />
+                        </li>
+                      )}
+                      {a && editingAssignment === a.id && (
+                        <li>
+                          <AssignmentForm
+                            initial={a}
+                            busy={busy}
+                            onCancel={() => setEditingAssignment(null)}
+                            onSave={(input) =>
+                              run(async () => {
+                                await updateAssignment(a.id, input);
+                                setEditingAssignment(null);
+                              }, "Đã lưu thay đổi bài tập.")
+                            }
+                          />
+                        </li>
+                      )}
+                      </Fragment>
+                      );
+                    })}
+                  </ul>
+                  <AddLessonForm busy={busy} onAdd={(input) => run(() => createLesson(m.id, input), "Đã thêm bài học.")} />
+                  {quizEditor?.moduleId === m.id ? (
+                    <LessonQuizEditor moduleId={m.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
+                  ) : (
+                    <button type="button"
+                      onClick={() => {
+                        closeEditors();
+                        setQuizEditor({ moduleId: m.id });
+                      }}
+                      className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                      <FileQuestion size={14} /> Thêm bài kiểm tra
+                    </button>
+                  )}
+                  {addingAssignmentTo === m.id ? (
+                    <AssignmentForm
+                      busy={busy}
+                      onCancel={() => setAddingAssignmentTo(null)}
+                      onSave={(input) =>
+                        run(async () => {
+                          await createAssignment(m.id, input);
+                          setAddingAssignmentTo(null);
+                        }, "Đã tạo bài tập (bản nháp). Bấm “Đăng” để giao cho học viên.")
+                      }
+                    />
+                  ) : (
+                    <button type="button"
+                      onClick={() => {
+                        closeEditors();
+                        setAddingAssignmentTo(m.id);
+                      }}
+                      className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-violet-700 hover:bg-violet-50">
+                      <ClipboardList size={14} /> Thêm bài tập
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <form onSubmit={onAddModule} className="mt-4 flex flex-wrap gap-2">
+              <input required maxLength={200} value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)}
+                placeholder="Tên chương mới, ví dụ: Chương 1: Giới thiệu" className={`${inputClass} min-w-[280px] flex-1`} />
+              <button type="submit" disabled={busy}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
+                <Plus size={16} /> Thêm chương
+              </button>
+            </form>
+          </section>
+    ),
+    students: (
+      <CourseStudentsTable
+        students={students}
+        busy={busy}
+        onSetStatus={(enrollmentId, status) =>
+          run(
+            () => setEnrollmentStatus(enrollmentId, status),
+            status === "Active" ? "Đã gỡ đình chỉ." : "Đã đình chỉ học viên.",
+          )
+        }
+      />
+    ),
+  };
+
   return (
     <main className="mx-auto max-w-[1100px] px-6 py-10 lg:px-10">
       <Link to={isAdmin ? "/admin/courses" : "/instructor/courses"} className="text-sm font-semibold text-blue-600 hover:underline">
@@ -196,346 +502,33 @@ export default function InstructorCourseManagePage() {
       {message && <p className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
       {error && <p className="mt-5 whitespace-pre-line rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
 
-      {/* Course password */}
-      <section className="mt-8 rounded-2xl border border-slate-200 p-5">
-        <h2 className="flex items-center gap-2 font-bold text-slate-900"><KeyRound size={18} /> Mật khẩu khóa học</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Cần có trước khi “Xuất bản có mật khẩu”. Học viên nhập mật khẩu này một lần khi đăng ký.
-        </p>
-        <form
-          className="mt-3 flex flex-wrap gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              await updateCourse(course.id, { coursePassword: password });
-              setPassword("");
-            }, "Đã lưu mật khẩu khóa học.");
-          }}
-        >
-          <input type="password" required minLength={4} maxLength={64} value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="4–64 ký tự" className={inputClass} />
-          <button type="submit" disabled={busy}
-            className="rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-60">
-            Lưu mật khẩu
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <p>Dùng nút ↑ ↓ phía trên mỗi mục để sắp xếp trang theo ý bạn. Thứ tự được lưu trên trình duyệt này.</p>
+        {!layout.isDefault && (
+          <button type="button" onClick={layout.reset}
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-blue-600 hover:bg-blue-50">
+            <RotateCcw size={12} /> Thứ tự mặc định
           </button>
-        </form>
-      </section>
-
-      {/* Welcome message */}
-      <section className="mt-6 rounded-2xl border border-slate-200 p-5">
-        <h2 className="flex items-center gap-2 font-bold text-slate-900"><MessageSquareHeart size={18} /> Lời chào mừng</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Gửi đến mỗi học viên dưới dạng thông báo khi họ đăng ký khóa học. Để trống nếu không cần.
-        </p>
-        <form
-          className="mt-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(() => updateCourse(course.id, { welcomeMessage: (welcome ?? "").trim() || null }), "Đã lưu lời chào mừng.");
-          }}
-        >
-          <textarea value={welcome ?? ""} onChange={(e) => setWelcome(e.target.value)} rows={3} maxLength={2000}
-            placeholder="Ví dụ: Chào mừng các bạn! Hãy bắt đầu với Chương 1 và đặt câu hỏi bất cứ lúc nào."
-            className="w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500" />
-          <button type="submit" disabled={busy}
-            className="mt-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            Lưu lời chào mừng
-          </button>
-        </form>
-      </section>
-
-      {/* Outline */}
-      <FinalQuizEditor courseId={course.id} />
-
-      <section className="mt-8">
-        <h2 className="text-xl font-bold text-slate-900">Nội dung</h2>
-        <p className="mt-1 text-sm text-slate-500">Dùng mũi tên để đổi thứ tự, bút chì để sửa hoặc tải video/PDF lên.</p>
-        <div className="mt-4 space-y-4">
-          {course.modules.map((m, mi) => (
-            <div key={m.id} className="rounded-2xl border border-slate-200">
-              <div className="flex items-center gap-1 bg-slate-50 px-5 py-3">
-                {renamingModule === m.id ? (
-                  <form className="flex flex-1 gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void run(async () => {
-                        await updateModule(m.id, moduleDraft.trim());
-                        setRenamingModule(null);
-                      }, "Đã đổi tên chương.");
-                    }}>
-                    <input autoFocus required maxLength={200} value={moduleDraft} onChange={(e) => setModuleDraft(e.target.value)}
-                      aria-label="Tên chương" className={`${inputClass} flex-1`} />
-                    <button type="submit" disabled={busy} className="rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white">Lưu</button>
-                    <button type="button" onClick={() => setRenamingModule(null)} className="px-2 text-xs font-semibold text-slate-500">Hủy</button>
-                  </form>
-                ) : (
-                  <h3 className="mr-auto font-semibold text-slate-900">{m.title}</h3>
-                )}
-                <button type="button" disabled={busy || mi === 0} aria-label={`Đưa ${m.title} lên`} className={iconButton}
-                  onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, -1)), "Đã đổi thứ tự chương.")}>
-                  <ArrowUp size={16} />
-                </button>
-                <button type="button" disabled={busy || mi === course.modules.length - 1} aria-label={`Đưa ${m.title} xuống`} className={iconButton}
-                  onClick={() => run(() => reorderModules(course.id, moved(course.modules.map((x) => x.id), mi, 1)), "Đã đổi thứ tự chương.")}>
-                  <ArrowDown size={16} />
-                </button>
-                <button type="button" disabled={busy} aria-label={`Đổi tên ${m.title}`} className={iconButton}
-                  onClick={() => {
-                    closeEditors();
-                    setModuleDraft(m.title);
-                    setRenamingModule(m.id);
-                  }}>
-                  <Pencil size={15} />
-                </button>
-                <button type="button" disabled={busy} aria-label={`Xóa ${m.title}`}
-                  onClick={() => {
-                    if (!window.confirm(`Xóa “${m.title}” và mọi bài học trong chương?`)) return;
-                    void run(() => deleteModule(m.id), "Đã xóa chương.");
-                  }}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">
-                  <Trash2 size={16} />
-                </button>
-              </div>
-              <ul className="divide-y divide-slate-100">
-                {m.lessons.map((l, li) => {
-                  const a = assignments.get(l.id);
-                  const lessonIds = m.lessons.map((x) => x.id);
-                  return (
-                  <Fragment key={l.id}>
-                  <li className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
-                    <span className="flex flex-col">
-                      <button type="button" disabled={busy || li === 0} aria-label={`Đưa ${l.title} lên`} className={iconButton}
-                        onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, -1)), "Đã đổi thứ tự bài học.")}>
-                        <ArrowUp size={13} />
-                      </button>
-                      <button type="button" disabled={busy || li === m.lessons.length - 1} aria-label={`Đưa ${l.title} xuống`} className={iconButton}
-                        onClick={() => run(() => reorderLessons(m.id, moved(lessonIds, li, 1)), "Đã đổi thứ tự bài học.")}>
-                        <ArrowDown size={13} />
-                      </button>
-                    </span>
-                    <span className="w-16 text-xs font-semibold text-slate-400">{l.type === "Assignment" ? "Bài tập" : l.type === "Quiz" ? "Kiểm tra" : l.type}</span>
-                    <Link to={`/courses/${course.slug}/lessons/${l.id}`} className="text-slate-800 hover:text-blue-600 hover:underline">{l.title}</Link>
-                    {a && (
-                      <>
-                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${a.isPublished ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                          {a.isPublished ? "Đã đăng" : "Nháp"}
-                        </span>
-                        <span className="text-xs text-slate-500">Hạn {formatDateTime(a.dueAt)}</span>
-                        {!a.isPublished && (
-                          <button type="button" disabled={busy}
-                            onClick={() => run(() => publishAssignment(a.id), "Đã đăng bài tập. Học viên sẽ nhận được thông báo.")}
-                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
-                            Đăng
-                          </button>
-                        )}
-                        <Link to={`/instructor/assignments/${a.id}`}
-                          className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100">
-                          Chấm bài
-                        </Link>
-                        <button type="button" disabled={busy}
-                          onClick={() => {
-                            setAddingAssignmentTo(null);
-                            setEditingAssignment(editingAssignment === a.id ? null : a.id);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
-                          <Pencil size={12} /> Sửa
-                        </button>
-                        <button type="button" disabled={busy}
-                          onClick={() => {
-                            if (!window.confirm(`Xóa bài tập “${a.title}”? Toàn bộ bài nộp, điểm và nhận xét của học viên cũng sẽ bị xóa.`)) return;
-                            void run(async () => {
-                              await deleteAssignment(a.id);
-                              setEditingAssignment(null);
-                            }, "Đã xóa bài tập.");
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">
-                          <Trash2 size={12} /> Xóa
-                        </button>
-                      </>
-                    )}
-                    {l.type === "Quiz" && (
-                      <>
-                        <button type="button" disabled={busy}
-                          onClick={() => {
-                            closeEditors();
-                            setQuizEditor({ lessonId: l.id });
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100">
-                          <FileQuestion size={12} /> Câu hỏi
-                        </button>
-                        <button type="button" disabled={busy}
-                          onClick={() => {
-                            closeEditors();
-                            setResultsFor(l.id);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200">
-                          <ListChecks size={12} /> Kết quả
-                        </button>
-                      </>
-                    )}
-                    {l.isPreview && (
-                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Học thử</span>
-                    )}
-                    <span className="ml-auto text-xs text-slate-400">
-                      {l.estimatedDurationMinutes ? `${l.estimatedDurationMinutes} phút` : ""}
-                    </span>
-                    {/* Assignment rows use the "Xóa" button above, which also warns about submissions. */}
-                    {!a && (
-                      <button type="button" disabled={busy} aria-label={`Sửa ${l.title}`} className={iconButton}
-                        onClick={() => {
-                          closeEditors();
-                          setEditingLesson(l.id);
-                        }}>
-                        <Pencil size={14} />
-                      </button>
-                    )}
-                    {!a && (
-                      <button type="button" disabled={busy} aria-label={`Xóa ${l.title}`}
-                        onClick={() => {
-                          if (!window.confirm(`Xóa bài “${l.title}”?${l.type === "Quiz" ? " Bài kiểm tra và kết quả của học viên cũng bị xóa." : ""}`)) return;
-                          void run(() => deleteLesson(l.id), "Đã xóa bài học.");
-                        }}
-                        className="rounded-lg p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </li>
-                  {editingLesson === l.id && (
-                    <li>
-                      <LessonEditor lessonId={l.id} modules={course.modules} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
-                    </li>
-                  )}
-                  {quizEditor?.lessonId === l.id && (
-                    <li>
-                      <LessonQuizEditor lessonId={l.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
-                    </li>
-                  )}
-                  {resultsFor === l.id && (
-                    <li>
-                      <QuizAttemptsTable lessonId={l.id} onClose={closeEditors} />
-                    </li>
-                  )}
-                  {a && editingAssignment === a.id && (
-                    <li>
-                      <AssignmentForm
-                        initial={a}
-                        busy={busy}
-                        onCancel={() => setEditingAssignment(null)}
-                        onSave={(input) =>
-                          run(async () => {
-                            await updateAssignment(a.id, input);
-                            setEditingAssignment(null);
-                          }, "Đã lưu thay đổi bài tập.")
-                        }
-                      />
-                    </li>
-                  )}
-                  </Fragment>
-                  );
-                })}
-              </ul>
-              <AddLessonForm busy={busy} onAdd={(input) => run(() => createLesson(m.id, input), "Đã thêm bài học.")} />
-              {quizEditor?.moduleId === m.id ? (
-                <LessonQuizEditor moduleId={m.id} onSaved={(msg) => void saved(msg)} onCancel={closeEditors} />
-              ) : (
-                <button type="button"
-                  onClick={() => {
-                    closeEditors();
-                    setQuizEditor({ moduleId: m.id });
-                  }}
-                  className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-blue-700 hover:bg-blue-50">
-                  <FileQuestion size={14} /> Thêm bài kiểm tra
-                </button>
-              )}
-              {addingAssignmentTo === m.id ? (
-                <AssignmentForm
-                  busy={busy}
-                  onCancel={() => setAddingAssignmentTo(null)}
-                  onSave={(input) =>
-                    run(async () => {
-                      await createAssignment(m.id, input);
-                      setAddingAssignmentTo(null);
-                    }, "Đã tạo bài tập (bản nháp). Bấm “Đăng” để giao cho học viên.")
-                  }
-                />
-              ) : (
-                <button type="button"
-                  onClick={() => {
-                    closeEditors();
-                    setAddingAssignmentTo(m.id);
-                  }}
-                  className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-3 text-xs font-semibold text-violet-700 hover:bg-violet-50">
-                  <ClipboardList size={14} /> Thêm bài tập
-                </button>
-              )}
+        )}
+      </div>
+      <div className="mt-2 space-y-6">
+        {layout.order.map((id, i) => (
+          <div key={id} className="[&>section]:mt-0">
+            <div className="mb-1.5 flex items-center justify-end gap-1 text-xs text-slate-400">
+              <span className="mr-1">{SECTION_LABEL[id]}</span>
+              <button type="button" disabled={i === 0} onClick={() => layout.move(id, -1)}
+                aria-label={`Đưa mục ${SECTION_LABEL[id]} lên`} title="Đưa lên" className={iconButton}>
+                <ArrowUp size={14} />
+              </button>
+              <button type="button" disabled={i === layout.order.length - 1} onClick={() => layout.move(id, 1)}
+                aria-label={`Đưa mục ${SECTION_LABEL[id]} xuống`} title="Đưa xuống" className={iconButton}>
+                <ArrowDown size={14} />
+              </button>
             </div>
-          ))}
-        </div>
-        <form onSubmit={onAddModule} className="mt-4 flex flex-wrap gap-2">
-          <input required maxLength={200} value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)}
-            placeholder="Tên chương mới, ví dụ: Chương 1: Giới thiệu" className={`${inputClass} min-w-[280px] flex-1`} />
-          <button type="submit" disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white disabled:opacity-60">
-            <Plus size={16} /> Thêm chương
-          </button>
-        </form>
-      </section>
-
-      {/* Students */}
-      <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900">Học viên ({students.length})</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Chỉ đình chỉ được học viên đã đăng ký từ 2 lần trở lên và chưa hoàn thành khóa học.
-        </p>
-        <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-3">Học viên</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Số lần đăng ký</th>
-                <th className="px-4 py-3">Ngày đăng ký</th>
-                <th className="px-4 py-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {students.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-400">Chưa có học viên.</td></tr>
-              )}
-              {students.map(({ enrollment, student }) => (
-                <tr key={enrollment.id}>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-900">{student.lastName} {student.firstName}</div>
-                    <div className="text-xs text-slate-500">@{student.username} · {student.email}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ENROLLMENT_BADGE[enrollment.status]}`}>
-                      {ENROLLMENT_LABEL[enrollment.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">{enrollment.timesEnrolled}</td>
-                  <td className="px-4 py-3 text-slate-500">{formatDate(enrollment.enrolledAt)}</td>
-                  <td className="px-4 py-3 text-right">
-                    {enrollment.status === "Suspended" ? (
-                      <button type="button" disabled={busy}
-                        onClick={() => run(() => setEnrollmentStatus(enrollment.id, "Active"), "Đã gỡ đình chỉ.")}
-                        className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
-                        Gỡ đình chỉ
-                      </button>
-                    ) : enrollment.status !== "Completed" ? (
-                      <button type="button" disabled={busy}
-                        onClick={() => run(() => setEnrollmentStatus(enrollment.id, "Suspended"), "Đã đình chỉ học viên.")}
-                        className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">
-                        Đình chỉ
-                      </button>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            {sectionNodes[id]}
+          </div>
+        ))}
+      </div>
     </main>
   );
 }

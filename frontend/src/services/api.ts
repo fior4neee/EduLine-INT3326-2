@@ -112,6 +112,8 @@ const MESSAGES: Record<string, string> = {
   TUTOR_DAILY_LIMIT: "Bạn đã hỏi trợ lý AI đủ số câu cho hôm nay. Hãy quay lại vào ngày mai.",
   TUTOR_NOT_CONFIGURED: "Trợ lý AI chưa được bật trên máy chủ này.",
   TUTOR_UNAVAILABLE: "Trợ lý AI đang tạm thời không phản hồi. Bạn thử lại sau nhé.",
+  TUTOR_LOCKED_DURING_QUIZ: "Trợ lý AI tạm nghỉ trong lúc bạn làm bài kiểm tra. Nộp bài xong là dùng lại được nhé.",
+  TUTOR_LOCKED_FOR_ASSIGNMENT: "Câu này giống đề bài tập bạn chưa hoàn thành, nên trợ lý AI không làm hộ được nhé.",
   INVALID_CREDENTIALS: "Tên đăng nhập/email hoặc mật khẩu không đúng.",
   USERNAME_TAKEN: "Tên đăng nhập này đã có người dùng.",
   EMAIL_TAKEN: "Email này đã được đăng ký.",

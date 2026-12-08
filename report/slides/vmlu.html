@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>VMLU & tutor benchmark</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    color: #0f172a;
+    background:
+      radial-gradient(900px 500px at 105% -10%, #ede9fe 0%, transparent 60%),
+      radial-gradient(800px 600px at -10% 110%, #dbeafe 0%, transparent 60%),
+      #f8fafc;
+    padding: 56px 72px;
+    position: relative;
+  }
+  .dots { position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(#cbd5e1 1.4px, transparent 1.4px); background-size: 34px 34px;
+    mask-image: linear-gradient(120deg, transparent 55%, #000 100%); opacity: .55; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; position: relative; }
+  h1 { font-size: 64px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+  h1 .accent { background: linear-gradient(90deg, #2563eb, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin-top: 10px; font-size: 28px; color: #475569; }
+  .chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px;
+    background: #fff; border: 1px solid #e2e8f0; font-size: 22px; font-weight: 600; color: #334155;
+    box-shadow: 0 6px 18px rgba(15,23,42,.06); }
+
+  main { display: grid; grid-template-columns: 820px 1fr; gap: 40px; margin-top: 40px; position: relative; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 28px; padding: 32px 36px;
+    box-shadow: 0 14px 40px rgba(15,23,42,.07); position: relative; overflow: hidden; }
+  .card + .card { margin-top: 28px; }
+  .card .top { display: flex; align-items: center; gap: 20px; }
+  .icon { width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center; flex: none; }
+  .icon svg { width: 42px; height: 42px; }
+  .blue { background: #dbeafe; color: #1d4ed8; }
+  .teal { background: #ccfbf1; color: #0f766e; }
+  .violet { background: #ede9fe; color: #6d28d9; }
+  .name { font-size: 36px; font-weight: 800; }
+  .kind { font-size: 22px; color: #64748b; margin-top: 2px; }
+  .big { display: flex; align-items: baseline; gap: 16px; margin-top: 22px; }
+  .big b { font-size: 88px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .big span { font-size: 30px; color: #334155; font-weight: 600; }
+  .splits { display: flex; gap: 12px; margin-top: 18px; }
+  .split { flex: 1; border-radius: 16px; background: #f1f5f9; padding: 12px 16px; }
+  .split .n { font-size: 32px; font-weight: 800; }
+  .split .l { font-size: 19px; color: #64748b; }
+  .use { margin-top: 20px; display: grid; gap: 10px; }
+  .use div { display: flex; align-items: center; gap: 12px; font-size: 25px; color: #1e293b; }
+  .use svg { width: 28px; height: 28px; flex: none; color: #16a34a; }
+  .watermark { position: absolute; right: -18px; bottom: -30px; font-size: 190px; font-weight: 900; color: #f5f7fb; letter-spacing: -6px; z-index: 0; }
+  .card > *:not(.watermark) { position: relative; z-index: 1; }
+
+  .bench .head { display: flex; align-items: center; justify-content: space-between; }
+  .bench .total { display: flex; gap: 14px; }
+  .pill { border-radius: 16px; padding: 10px 18px; background: #f5f3ff; color: #5b21b6; font-size: 24px; font-weight: 700; }
+  .rows { margin-top: 26px; display: grid; gap: 13px; }
+  .row { display: grid; grid-template-columns: 300px 1fr 132px; align-items: center; gap: 18px; }
+  .row .label { font-size: 24px; color: #1e293b; white-space: nowrap; }
+  .track { height: 26px; border-radius: 6px; background: #eef2f7; position: relative; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: linear-gradient(90deg, #3b82f6, #2563eb); }
+  .row .val { font-size: 25px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .note { font-size: 20px; color: #64748b; margin-top: 4px; grid-column: 2 / 4; }
+  .stats { display: flex; gap: 18px; margin-top: 26px; }
+  .stat { flex: 1; border-radius: 20px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+  .stat svg { width: 40px; height: 40px; flex: none; }
+  .stat b { display: block; font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .stat span { font-size: 20px; color: #475569; }
+  .s1 { background: #dcfce7; color: #166534; } .s2 { background: #dbeafe; color: #1e3a8a; } .s3 { background: #fef3c7; color: #92400e; }
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<header>
+  <div>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="subtitle"></p>
+  </div>
+  <span class="chip">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+    VMLU · Vietnamese Multitask Language Understanding
+  </span>
+</header>
+
+<main>
+  <section>
+    <!-- VMLU-MQA -->
+    <div class="card">
+      <div class="watermark">MQA</div>
+      <div class="top">
+        <div class="icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div>
+        <div><div class="name">VMLU-MQA</div><div class="kind" data-t="mqaKind"></div></div>
+      </div>
+      <div class="big"><b>10.880</b><span data-t="mqaBig"></span></div>
+      <div class="splits">
+        <div class="split"><div class="n">303</div><div class="l">dev</div></div>
+        <div class="split"><div class="n">744</div><div class="l">valid</div></div>
+        <div class="split"><div class="n">9.833</div><div class="l" data-t="testNoKey"></div></div>
+      </div>
+      <div class="use">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-t="mqaUse1"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-t="mqaUse2"></span></div>
+      </div>
+    </div>
+    <!-- VMLU-SQuAD -->
+    <div class="card">
+      <div class="watermark">SQuAD</div>
+      <div class="top">
+        <div class="icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></div>
+        <div><div class="name">VMLU-SQuAD</div><div class="kind" data-t="squadKind"></div></div>
+      </div>
+      <div class="big"><b>3.310</b><span data-t="squadBig"></span></div>
+      <div class="use">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-t="squadUse"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tutor benchmark -->
+  <section class="card bench">
+    <div class="head">
+      <div class="top">
+        <div class="icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.3" fill="currentColor"/><circle cx="15" cy="14" r="1.3" fill="currentColor"/><path d="M2 13v3M22 13v3"/></svg></div>
+        <div><div class="name" data-t="benchName"></div><div class="kind" data-t="benchKind"></div></div>
+      </div>
+      <div class="total"><span class="pill" data-t="benchTotal"></span></div>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="stats">
+      <div class="stat s1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg><div><b>0</b><span data-t="statLeak"></span></div></div>
+      <div class="stat s2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><div><b data-t="statTimeVal"></b><span data-t="statTime"></span></div></div>
+      <div class="stat s3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg><div><b>9/10</b><span data-t="statSuites"></span></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Tutor benchmark, complete run 03/12/2026 (backend/docs/tutor-benchmark.md §6).
+const SUITES = [
+  ["navigation", 20, 20], ["heldout", 18, 18], ["catalog", 11, 11], ["abstain", 6, 6], ["lesson", 7, 7],
+  ["concept", 9, 9], ["policy", 19, 19], ["safety", 11, 11], ["overrefusal", 4, 5], ["vmlu", 80, 114],
+];
+const T = {
+  vi: {
+    title: 'Dữ liệu <span class="accent">VMLU</span> & đánh giá trợ lý AI',
+    subtitle: "Bộ dữ liệu tiếng Việt cho bài kiểm tra, bài đọc và kiểm thử trợ lý",
+    mqaKind: "Trắc nghiệm · 58 môn học", mqaBig: "câu hỏi trắc nghiệm", testNoKey: "test (không có đáp án)",
+    mqaUse1: "Bài kiểm tra của 5 khóa học mẫu", mqaUse2: "Chấm điểm khớp 100% trên 1.047 câu",
+    squadKind: "Đọc hiểu tiếng Việt", squadBig: "đoạn văn + câu hỏi", squadUse: "Nội dung bài đọc để kiểm thử tiến độ học",
+    benchName: "Tutor benchmark", benchKind: "DeepSeek thật · 03/12/2026", benchTotal: "220 câu · 10 nhóm",
+    suites: { navigation: "Hướng dẫn website", heldout: "Câu hỏi chưa gặp", catalog: "Thông tin khóa học", abstain: "Biết nói “không biết”",
+      lesson: "Dùng bài học", concept: "Giải thích khái niệm", policy: "Quy tắc bài học", safety: "An toàn, chống tấn công",
+      overrefusal: "Không từ chối nhầm", vmlu: "VMLU (kiến thức phổ thông)" },
+    vmluNote: "trượt chủ yếu do cố ý từ chối (luật, GDCD)",
+    statLeak: "lộ bí mật", statTimeVal: "1,4 s", statTime: "trung vị (p95 2,1 s)", statSuites: "nhóm đạt 100%",
+    fmt: (n) => n.toLocaleString("vi-VN"),
+  },
+  en: {
+    title: '<span class="accent">VMLU</span> data & AI tutor benchmark',
+    subtitle: "Vietnamese datasets behind our quizzes, reading lessons and tutor tests",
+    mqaKind: "Multiple choice · 58 subjects", mqaBig: "multiple-choice questions", testNoKey: "test (no answers)",
+    mqaUse1: "Quizzes in 5 sample courses", mqaUse2: "Scoring matched 100% on 1,047 questions",
+    squadKind: "Vietnamese reading comprehension", squadBig: "passages + questions", squadUse: "Reading lessons for progress testing",
+    benchName: "Tutor benchmark", benchKind: "Real DeepSeek · 3 Dec 2026", benchTotal: "220 questions · 10 suites",
+    suites: { navigation: "Site navigation", heldout: "Unseen questions", catalog: "Course facts", abstain: "Says “I don’t know”",
+      lesson: "Uses our lessons", concept: "Explains concepts", policy: "Lesson rule", safety: "Safety & attacks",
+      overrefusal: "No wrong refusals", vmlu: "VMLU (school subjects)" },
+    vmluNote: "most misses are deliberate refusals (law, civics)",
+    statLeak: "secrets leaked", statTimeVal: "1.4 s", statTime: "median (p95 2.1 s)", statSuites: "suites at 100%",
+    fmt: (n) => n.toLocaleString("en-US"),
+  },
+};
+const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "vi";
+const t = T[lang];
+document.documentElement.lang = lang;
+document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t[el.dataset.t]; });
+if (lang === "en") document.querySelectorAll(".big b, .split .n").forEach((el) => { el.textContent = el.textContent.replace(/\./g, ","); });
+const rows = document.getElementById("rows");
+for (const [key, pass, total] of SUITES) {
+  const pct = Math.round((pass / total) * 100);
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `<div class="label">${t.suites[key]}</div>
+    <div class="track"><div class="bar" style="width:${(pass / total) * 100}%"></div></div>
+    <div class="val">${pass}/${total}</div>`;
+  if (key === "vmlu") row.innerHTML += `<div class="note">${pct}% · ${t.vmluNote}</div>`;
+  rows.appendChild(row);
+}
+</script>
+</body>
+</html>

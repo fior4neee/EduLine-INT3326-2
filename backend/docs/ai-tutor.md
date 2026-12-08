@@ -27,6 +27,8 @@ Index (every TUTOR_REINDEX_INTERVAL_MS, default 1 h; or POST /admin/tutor/reinde
 
 POST /api/v1/tutor/ask {question, course?}
   logged in · ≤ 500 characters · 10/min and TUTOR_DAILY_LIMIT/day per user
+  → a quiz of this user still open? → 403 TUTOR_LOCKED_DURING_QUIZ, not counted, model not called
+  → repeats an assignment the student can still hand in? → 403 TUTOR_LOCKED_FOR_ASSIGNMENT, not counted, model not called
   → obvious override attempt? → refused, model not called
   → embed the question → 6 nearest course/instructor chunks, or 6 best keyword matches if embeddings fail (on a course page, that course comes first)
   → every help topic (tutor-help.ts): sent with each question, not searched
@@ -80,6 +82,8 @@ Limits: law questions without a known legal term depend on the model setting `re
 | Model tricked into writing a secret, a link or an image | Output filter removes emails, JWTs (also partial or unsigned), long random tokens, labelled passwords and session ids, API keys, argon2 hashes, `KEY=value`, connection strings, Markdown images, HTML and external URLs (only `/courses/…` paths kept) | `filterOutput` |
 | XSS / exfiltration through rendering | The widget shows plain text only (React escaping), never HTML or Markdown | `frontend/src/components/tutorChat.tsx` |
 | Off-topic or mixed questions | Scope rules in the system prompt; for `partial`/`all` the **server** adds a fixed disclaimer (not model-written), and an `all` answer is emptied | `tutor.service.ts` |
+| Using the tutor to answer a quiz | Refused while the user has a quiz attempt open (lesson or final quiz, any tab or direct API call): `403 TUTOR_LOCKED_DURING_QUIZ` listing every open quiz, newest first (quiz title, course title, link back; up to 20). Open = `InProgress` and not past `expiresAt` + 30 s grace; an untimed quiz stays open until submitted. Checked before the daily count and the model | `tutor.service.ts` `refuseDuringQuiz` |
+| Using the tutor to do an assignment | The assignment page hides the tutor (frontend). From any page or client, a student's question that repeats an assignment they can still hand in (published, open, not closed, not graded) is refused: `403 TUTOR_LOCKED_FOR_ASSIGNMENT` with the title and a link. "Repeats" = 8 consecutive words of its title or instructions, or ≥ 70% of the question's distinct words (at least 8) from them, compared without accents. Concept questions that share a few words are answered. Staff are not checked | `assignment-guard.ts`, `tutor.service.ts` `refuseAssignmentCopy`, `frontend/src/services/tutorPageLock.ts` |
 | Cost abuse | Logged in only, 10/min, 100/day per user, ≤ 600 output tokens | `tutor.controller.ts`, `tutor_usage` |
 | Key leaks | Keys only in `backend/.env` / Secret Manager; error logs record HTTP status only | `ai-clients.ts` |
 | Model tools | None: no function calling, no file or URL access. It can only return text | `ai-clients.ts` |
@@ -114,7 +118,7 @@ Cleaning cannot recognise an attack written in ordinary words. The boundaries an
 
 | Method and path | Who | |
 |---|---|---|
-| `POST /tutor/ask` | logged in | `{question (1–500), course?}` (`course` = id or slug of the page, for "this course") → `{answer, declined, disclaimer, sources}`. `429 TUTOR_DAILY_LIMIT` |
+| `POST /tutor/ask` | logged in | `{question (1–500), course?}` (`course` = id or slug of the page, for "this course") → `{answer, declined, disclaimer, sources}`. `429 TUTOR_DAILY_LIMIT`, `403 TUTOR_LOCKED_DURING_QUIZ` (details: one `{quizTitle, courseTitle, url}` per open quiz, newest first) while any quiz is open, `403 TUTOR_LOCKED_FOR_ASSIGNMENT` (details: `[{assignmentTitle, url}]`) when the question repeats an unfinished assignment |
 | `POST /admin/tutor/reindex` | Admin | → `{total, embedded, removed}` |
 | `POST /internal/jobs/tutor-reindex` | Cloud Scheduler (`X-Internal-Token`) | Same |
 
